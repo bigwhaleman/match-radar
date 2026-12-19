@@ -3,69 +3,1623 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>寻缘雷达 MatchRadar · 免费相亲数据检索统计、再检索与双向匹配平台 | 从简Clarvy</title>
-  <link rel="stylesheet" href="./styles.css" />
+  <title>寻缘雷达 MatchRadar · 双向匹配与相亲树洞</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232B4C7E'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23fff' stroke-opacity='.35' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='%23fff' stroke-opacity='.7' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2.2' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css?v=5.20.2" />
+  <link rel="stylesheet" href="./theme-indigo.css?v=5.20.2" />
+  <link rel="stylesheet" href="./match-pool.css?v=5.20.2" />
+  <!-- oc-cn-font:start -->
+  <link rel="stylesheet" href="./fonts/fonts.css">
+  <!-- oc-cn-font:end -->
 </head>
 <body>
+  <!-- ==================== 顶部悬浮导航栏 ==================== -->
   <header class="topbar">
     <div class="container topbar-inner">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">缘</div>
-        <div>
-          <h1 class="brand-title">
-            寻缘雷达 <span class="brand-sub">MatchRadar V2.0</span>
-            <span class="free-pill">免费开放平台</span>
-          </h1>
-          <p class="brand-desc">公开相亲数据汇聚 · 多维数据再检索 · 用户链接补录 · 双向择偶核验（检索统计全免费，仅调用本平台 AI 模型按实际消耗 Token 计费）</p>
+      <div class="brand" id="brandHomeBtn" role="button" tabindex="0" aria-label="返回双向匹配首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="9" opacity="0.28" />
+            <circle cx="12" cy="12" r="5.2" opacity="0.62" />
+            <path d="M12 12L17.4 6.6" />
+            <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-title">寻缘雷达</span>
+          <span class="brand-sub">MatchRadar</span>
         </div>
       </div>
-      <div class="topbar-meta">
-        <span id="syncBadge" class="status-pill">正在加载公开快照…</span>
-        <a class="btn btn-outline btn-sm" href="https://claudeai.chat" target="_blank" rel="noopener noreferrer">从简Clarvy 主站 ↗</a>
-        <button type="button" id="exportCsvTopBtn" class="btn btn-outline btn-sm">导出当前清单 CSV</button>
+
+      <nav class="nav-pills" role="tablist" aria-label="主导航">
+        <button type="button" class="tab-btn active" data-tab="match" role="tab" aria-selected="true">
+          双向匹配 <span id="tabCountMatch" class="tab-badge tabular">0</span>
+        </button>
+        <button type="button" class="tab-btn tab-btn-pool" data-tab="pool" role="tab" aria-selected="false">
+          <span><span class="hide-xs-inline">同城</span>相亲池</span> <span id="tabCountPool" class="tab-badge tabular"></span>
+        </button>
+        <button type="button" class="tab-btn tab-btn-treehole" data-tab="treehole" role="tab" aria-selected="false">
+          相亲树洞 <span id="tabCountTreehole" class="tab-badge tabular"></span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="retrieve" role="tab" aria-selected="false">
+          多维检索 <span id="tabCountTotal" class="tab-badge tabular">0</span>
+        </button>
+        <button type="button" class="tab-btn tab-btn-custom" data-tab="custom-crawl" role="tab" aria-selected="false">
+          小城找人 <span id="tabCountCustom" class="tab-badge tabular">0</span>
+        </button>
+        <div class="nav-more-wrap" id="navMoreWrap">
+          <button type="button" id="navMoreTriggerBtn" class="nav-more-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="navMoreDropdown">
+            <span id="navMoreTriggerLabel">更多</span>
+            <svg class="nav-more-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div id="navMoreDropdown" class="nav-more-dropdown hidden" role="menu" aria-label="更多工具">
+            <button type="button" class="tab-btn nav-more-item" data-tab="stats" role="menuitem" aria-selected="false">
+              <span>市场洞察</span>
+            </button>
+            <button type="button" class="tab-btn nav-more-item tab-btn-report" data-tab="report" role="menuitem" aria-selected="false">
+              <span>定制报告</span>
+              <span id="tabCountReports" class="tab-badge tabular hidden">0</span>
+            </button>
+            <button type="button" class="tab-btn nav-more-item" data-tab="supplement" role="menuitem" aria-selected="false">
+              <span>链接补录</span>
+              <span id="tabCountUserSup" class="tab-badge tabular">0</span>
+            </button>
+            <button type="button" class="tab-btn nav-more-item" data-tab="schedule" role="menuitem" aria-selected="false">
+              <span>数据源审计</span>
+              <span id="tabCountSources" class="tab-badge tabular">0</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="topbar-actions">
+        <span id="syncBadge" class="status-dot-pill status-dot-subtle hide-md" title="公开数据快照状态">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="syncBadgeText" class="tabular">加载中…</span>
+        </span>
+        <button type="button" id="openSafetyModalTopBtn" class="btn-safety-pill btn-topbar-ghost" title="查看反诈核验指南与数据治理说明">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M12 8v4" />
+            <circle cx="12" cy="16" r="0.7" fill="currentColor" />
+          </svg>
+          <span class="hide-xs">反诈指南</span>
+        </button>
+        <button type="button" id="openMyHubTopBtn" class="btn-topbar-ghost btn-my-hub" title="我的候场、心动待确认与安全设置">
+          <span id="myHubOnlineDot" class="my-hub-online-dot hidden" aria-hidden="true"></span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <span id="myHubLabelText" class="my-hub-label hide-xs">我的</span>
+          <span id="myHubUnreadBadge" class="my-hub-badge tabular hidden">0</span>
+        </button>
+        <button type="button" id="openAiEngineModalBtn" class="btn-ai-trigger" title="一键授权或管理从简本平台 AI 引擎">
+          <span id="aiStatusDot" class="ai-status-dot" aria-hidden="true"></span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l1.9 5.8L20 10.7l-5.2 3.4L16.7 20 12 16.4 7.3 20l1.9-5.9L4 10.7l6.1-1.9L12 3z" />
+          </svg>
+          <span>AI 引擎</span>
+          <span id="aiKeyStatusBadge" class="ai-status-chip">一键开启</span>
+        </button>
+        <button type="button" id="exportCsvTopBtn" class="btn-icon-label" title="导出当前列表为 CSV">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span class="hide-xs">导出</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <nav class="nav-tabs-wrap">
-    <div class="container nav-tabs" role="tablist">
-      <button class="tab-btn active" data-tab="match" role="tab" aria-selected="true">
-        01 智能双向匹配 <span id="tabCountMatch" class="tab-badge">0</span>
-      </button>
-      <button class="tab-btn" data-tab="retrieve" role="tab" aria-selected="false">
-        02 数据再检索 <span id="tabCountTotal" class="tab-badge">0</span>
-      </button>
-      <button class="tab-btn" data-tab="supplement" role="tab" aria-selected="false">
-        03 链接补录与AI提取 <span id="tabCountUserSup" class="tab-badge">0</span>
-      </button>
-      <button class="tab-btn" data-tab="stats" role="tab" aria-selected="false">
-        04 市场统计看板
-      </button>
-      <button class="tab-btn" data-tab="schedule" role="tab" aria-selected="false">
-        05 定时源与合规审计 <span id="tabCountSources" class="tab-badge">0</span>
+  <main class="container main-content">
+    <!-- ==================== V5.16.0 信息分层轻提示条（外部公开线索 vs 站内实时互动） ==================== -->
+    <div id="mrLayerContextBar" class="mr-layer-context-bar is-external" role="region" aria-label="信息层级说明">
+      <div class="mr-layer-context-left">
+        <span id="mrLayerContextDot" class="mr-layer-dot" aria-hidden="true"></span>
+        <span id="mrLayerContextTag" class="mr-layer-tag">外部公开线索</span>
+        <span id="mrLayerContextText" class="mr-layer-text">单向信息参考，不代表对方已站内在线 · 不可直接站内互选</span>
+      </div>
+      <button type="button" id="mrLayerJumpPoolBtn" class="mr-layer-jump-btn" data-jump-tab="pool">
+        去同城相亲池实时互动 →
       </button>
     </div>
-  </nav>
 
-  <main class="container main-content">
-    <div id="globalToast" class="toast hidden" role="status" aria-live="polite"></div>
+    <!-- ==================== Spotlight 自然语言雷达搜索（V4.1 紧凑悬浮胶囊） ==================== -->
+    <section class="spotlight-wrap" id="aiNlCommandCard" aria-label="自然语言智能搜索">
+      <div class="spotlight-bar">
+        <span class="spotlight-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="20" y1="20" x2="16.2" y2="16.2" />
+          </svg>
+        </span>
+        <input
+          type="text"
+          id="aiNlQueryInput"
+          class="spotlight-input"
+          placeholder="一句话找人：如「杭州95后本科女生，性格温和稳定、不抽烟，喜欢户外」"
+          autocomplete="off"
+        />
+        <div class="spotlight-actions">
+          <button type="button" id="toggleNlExamplesBtn" class="btn-subtle-chip" aria-expanded="false" aria-controls="spotlightDemoDrawer" title="查看快捷语义示例句式">
+            示例
+          </button>
+          <button type="button" id="runLocalNlQuickBtn" class="btn-ghost-pill" title="纯本地规则即时解析与软偏好打分，零 Token 消耗">
+            本地秒填
+          </button>
+          <button type="button" id="runAiNlModelBtn" class="btn-primary-pill" title="一句话意图拆解 + AI 语义重排筛选池 Top 35">
+            <span>AI 语义找人</span>
+            <span id="aiNlCostBadge" class="ai-btn-cost-badge hidden"></span>
+          </button>
+        </div>
+      </div>
 
-    <!-- ==================== TAB 1: 智能双向匹配 ==================== -->
-    <section id="panel-match" class="tab-panel active">
-      <div class="kpi-strip" id="matchKpiStrip"></div>
+      <div class="spotlight-foot hidden" id="spotlightDemoDrawer">
+        <div class="spotlight-chips" id="aiNlDemoChips">
+          <span class="chips-label">试试软性语义找人</span>
+          <button type="button" class="demo-chip demo-chip-featured" data-nl-demo="杭州95后本科女生，性格温和稳定/体制内优先，不抽烟，最好同城有共同户外或运动爱好">杭州 95后 · 温和稳定·不抽烟·户外</button>
+          <button type="button" class="demo-chip demo-chip-featured" data-nl-demo="我是94年178硕士在上海已买房，找上海25到33岁本科以上未婚女生，希望情绪稳定、独立上进、生活节奏合拍，不接受异地">上海 90后 · 情绪稳定·不异地</button>
+          <button type="button" class="demo-chip demo-chip-featured" data-nl-demo="找嘉兴或绍兴24到34岁本科以上未婚女生，性格温柔顾家、体制内或教师优先，不抽烟，最好同城定居">嘉兴/绍兴 小城 · 温柔顾家·体制内</button>
+          <button type="button" class="demo-chip" data-nl-demo="我是93年178硕士在北京工作，找北京25到34岁、160cm以上、本科以上未婚女生，看重三观契合与共同阅读运动爱好">北京 90后 · 硕博/高学历·重三观</button>
+          <button type="button" class="demo-chip" data-nl-demo="我是95年177本科在深圳南山工作，找深圳或广州24到33岁本科以上未婚女生，性格开朗真诚、工作稳定，不抽烟">广深 95后 · 同城独立·开朗真诚</button>
+          <button type="button" class="demo-chip" data-nl-demo="帮我在成都筛选24到34岁本科以上、体制内或稳定工作的未婚女嘉宾，情绪稳定爱生活、不抽烟">成都 稳定/体制内 · 情绪稳定</button>
+        </div>
+        <span class="spotlight-hint">本地检索与软打分全免费 · AI 语义重排按需透明计费</span>
+      </div>
 
-      <details class="card profile-config-card" id="profileDetails">
-        <summary class="profile-summary">
-          <div>
-            <strong>我的个人画像与择偶偏好（仅保存在您当前浏览器本地，不上传公开库）</strong>
-            <span class="muted-inline" id="profileQuickSummary">正在读取配置…</span>
+      <div id="aiNlFeedbackBar" class="spotlight-feedback hidden"></div>
+
+      <!-- 紧凑语义意图与 AI 重排控制条（默认单行折叠，语义找人激活时展示） -->
+      <div id="aiSemanticBar" class="ai-semantic-bar hidden" role="region" aria-label="AI 语义找人与重排控制栏">
+        <div class="ai-semantic-main-row">
+          <div class="ai-semantic-left">
+            <div class="ai-semantic-head-row">
+              <span id="aiSemanticModeBadge" class="ai-sem-mode-pill">AI 语义重排</span>
+              <span id="aiSemanticHitCount" class="ai-sem-hit-pill tabular hidden"></span>
+              <span id="aiSemanticIntentSummary" class="ai-sem-summary"></span>
+            </div>
           </div>
-          <span class="summary-toggle-hint">展开设置 · 修改即实时重算双向匹配分</span>
-        </summary>
-        <form id="profileForm" class="profile-form-grid">
-          <div class="profile-col">
-            <h3 class="sec-subtitle">① 我的自身条件（用于反向核验我是否达到对方的「择偶要求」）</h3>
+          <div class="ai-semantic-actions">
+            <div class="ai-sem-sort-toggle" id="aiSemanticSortToggle" role="group" aria-label="排序模式切换">
+              <button type="button" class="ai-sem-sort-btn active" data-sem-sort="semantic">语义重排</button>
+              <button type="button" class="ai-sem-sort-btn" data-sem-sort="default">默认匹配</button>
+            </div>
+            <button type="button" id="toggleSemanticDetailBtn" class="btn btn-outline btn-xs ai-sem-detail-toggle" aria-expanded="false" aria-controls="aiSemanticDetailDrawer">
+              <span>条件详情</span>
+              <span id="aiSemanticDetailCount" class="tabular">(0)</span>
+            </button>
+            <button type="button" id="aiSemanticClearBtn" class="btn btn-ghost btn-xs" title="清除本次语义偏好与 AI 重排标注">
+              清除
+            </button>
+          </div>
+        </div>
+        <div id="aiSemanticDetailDrawer" class="ai-semantic-detail-drawer hidden">
+          <div id="aiSemanticPillsRow" class="ai-sem-pills-row"></div>
+          <div class="ai-semantic-drawer-foot">
+            <div id="aiSemanticModelNote" class="ai-sem-model-note hidden"></div>
+            <div class="ai-semantic-drawer-btns">
+              <span id="aiSemanticSmallCityCta" class="hidden"></span>
+              <button type="button" id="aiSemanticDeepRerankBtn" class="btn btn-outline btn-xs ai-sem-deep-btn" title="切换深度槽对当前筛选池 Top 35 重新做旗舰语义精排">
+                <span>深度精排</span>
+                <span id="aiSemanticCostBadge" class="ai-btn-cost-badge hidden"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 全站反诈护栏单行紧凑安全条（默认隐藏，顶栏随时可开） ==================== -->
+    <section class="safety-banner safety-banner-compact hidden" id="safetyBanner" aria-label="反诈安全与数据治理提示">
+      <div class="safety-compact-left">
+        <span class="safety-compact-icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <line x1="12" y1="8.5" x2="12" y2="12.5" />
+            <circle cx="12" cy="16" r="0.8" fill="currentColor" />
+          </svg>
+        </span>
+        <span class="safety-compact-text tabular">
+          <strong>反诈护栏：</strong>严防杀猪盘转账与高价红娘诱导 · <span id="safetyGovBadge">已清超 3 年旧帖 · 已隔离商业争议源并断链</span>
+        </span>
+      </div>
+      <div class="safety-banner-actions">
+        <button type="button" id="openSafetyGuideBtn" class="btn-safety-action">防骗指南</button>
+        <button type="button" id="dismissSafetyBannerBtn" class="safety-close-btn" title="收起提示条（可随时在顶栏或页脚重开）" aria-label="收起反诈提示条">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: 双向匹配 ==================== -->
+    <section id="panel-match" class="tab-panel active">
+      <!-- 轻盈单行画像与状态条 -->
+      <div class="profile-console" id="profileConsole">
+        <div class="console-profile-part">
+          <span class="ribbon-label-quiet">我的画像</span>
+          <div id="profileQuickSummary" class="ribbon-summary tabular">正在读取本地画像配置…</div>
+        </div>
+        <div class="console-kpi-part tabular" id="matchKpiStrip" aria-label="核心数据指标"></div>
+        <div class="console-actions-part">
+          <button type="button" id="openExternalImportMatchBtn" class="btn btn-outline btn-xs hide-mobile-console" title="粘贴二狗/青藤/过早客/微信等外部简介，仅存本机浏览器，原生接入 AI 背调与横向 PK">
+            <span>粘贴外部简介</span>
+            <span id="externalCandCountMatch" class="ext-count-chip tabular hidden">0</span>
+          </button>
+          <button type="button" id="toggleMarketPosBtn" class="btn-position-trigger" aria-expanded="false" aria-controls="marketPositionPanel" title="查看同城同性市场分位与放宽条件模拟">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="20" x2="18" y2="10" />
+              <line x1="12" y1="20" x2="12" y2="4" />
+              <line x1="6" y1="20" x2="6" y2="14" />
+            </svg>
+            <span id="marketPosBtnLabel">同城分位</span>
+          </button>
+          <button type="button" id="openProfileDrawerBtn" class="btn btn-outline btn-xs">
+            编辑画像
+          </button>
+        </div>
+      </div>
+
+      <!-- 可折叠「我的市场定位分位 & 放宽条件模拟」面板（默认折叠不占首屏） -->
+      <section id="marketPositionPanel" class="market-position-panel hidden" aria-label="我的市场定位与放宽条件模拟"></section>
+
+      <!-- 单行横向快捷分类胶囊带 + 并排分片状态胶囊 -->
+      <div class="category-ribbon-wrap">
+        <div class="category-ribbon" id="categoryRibbon" role="group" aria-label="快捷意图分类筛选"></div>
+        <div id="shardStatusPill" class="shard-status-pill tabular hidden" role="status" aria-live="polite"></div>
+      </div>
+
+      <!-- 极简主行 + 可展开筛选抽屉 -->
+      <div class="compact-toolbar">
+        <div class="toolbar-main-row">
+          <div class="toolbar-controls">
+            <div class="search-input-wrap">
+              <svg class="inline-search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="20" y1="20" x2="16.5" y2="16.5" />
+              </svg>
+              <input type="search" id="keywordSearchInput" placeholder="搜职业 / 院校 / 关键词…" />
+            </div>
+            <select id="sortSelect" aria-label="排序方式">
+              <option value="mutual_desc">综合优选排序</option>
+              <option value="ai_semantic">AI 语义契合优先</option>
+              <option value="custom_weighted">自定义权重综合排</option>
+              <option value="forward_desc">正向合意优先</option>
+              <option value="reverse_desc">对方门槛友好</option>
+              <option value="age_asc">年龄由小到大</option>
+              <option value="newest">最新发布优先</option>
+            </select>
+            <button type="button" id="toggleMatchFilterDrawerBtn" class="btn-filter-trigger" aria-expanded="false" aria-controls="matchFilterDrawer">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" y1="6" x2="20" y2="6" />
+                <line x1="7" y1="12" x2="17" y2="12" />
+                <line x1="10" y1="18" x2="14" y2="18" />
+              </svg>
+              <span>筛选</span>
+              <span id="matchActiveFilterCount" class="filter-count-badge hidden">0</span>
+            </button>
+          </div>
+          <div class="toolbar-right-meta">
+            <span id="candidateCountBar" class="result-meta-inline tabular"></span>
+            <button type="button" id="openMatchTriageBtn" class="btn-triage-launch tabular" title="一键将当前筛选池导入 200→15 极速筛人工作台">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+              <span>极速筛人台</span>
+              <span id="matchTriageCountBadge" class="triage-count-chip">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="matchFilterDrawer" class="match-filter-drawer hidden" role="region" aria-label="高级筛选条件">
+          <div class="filter-drawer-selects">
+            <label class="filter-field">
+              <span class="filter-field-label">匹配范围</span>
+              <select id="modeFilterSelect" aria-label="匹配范围模式">
+                <option value="compatible">目标性别</option>
+                <option value="mutual_high">双向高匹配</option>
+                <option value="forward_ok">合我心意</option>
+                <option value="no_warning">零门槛冲突</option>
+                <option value="starred">我的收藏</option>
+                <option value="all_raw">全库浏览(含未注)</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span class="filter-field-label">城市</span>
+              <select id="cityFilterSelect" aria-label="按城市筛选">
+                <option value="">全部城市</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span class="filter-field-label">风险等级</span>
+              <select id="riskFilterSelect" aria-label="按风险等级筛选">
+                <option value="">全部风险</option>
+                <option value="low">仅看低风险</option>
+                <option value="low_med">排除高风险</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span class="filter-field-label">跟进状态</span>
+              <select id="followFilterSelect" aria-label="按跟进状态筛选">
+                <option value="">跟进状态</option>
+                <option value="new">待筛选</option>
+                <option value="interested">重点关注</option>
+                <option value="contacted">已联系</option>
+                <option value="archived">暂不合适</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span class="filter-field-label">体型轮廓</span>
+              <select id="matchBodyTypeSelect" aria-label="按体型轮廓筛选">
+                <option value="">不限</option>
+                <option value="has_hw">已填身高体重</option>
+                <option value="slim">纤细 · 偏瘦</option>
+                <option value="fit">匀称</option>
+                <option value="athletic">健硕 · 微壮</option>
+                <option value="full">丰润 · 敦实</option>
+              </select>
+            </label>
+          </div>
+          <div class="filter-drawer-toggles">
+            <label class="tier3-toggle-pill compact" id="matchPhotoPriorityToggleWrap" title="勾选后将原帖标注附图或平台实名源嘉宾优先置前，不淘汰其余候选人">
+              <input type="checkbox" id="matchPhotoPriorityChk" />
+              <span class="tier3-toggle-text">优先看原帖附图/实名源</span>
+            </label>
+            <label class="tier3-toggle-pill compact unknown-gender-toggle" id="matchUnknownGenderToggleWrap" title="勾选后将未注明性别的公开摘要或短帖线索一并纳入列表展示">
+              <input type="checkbox" id="includeUnknownGenderToggle" />
+              <span class="tier3-toggle-text">包含未注明性别</span>
+            </label>
+            <label class="tier3-toggle-pill compact" id="matchTier3ToggleWrap" title="默认屏蔽涉诉争议商业婚恋站并彻底阻断外链，按需勾选仅作大盘对照">
+              <input type="checkbox" id="includeTier3Toggle" />
+              <span class="tier3-toggle-text">包含争议商业源对照</span>
+              <span id="tier3IsolatedBadge" class="tier3-count-chip tabular">已隔离 0</span>
+            </label>
+            <button type="button" id="openExternalImportFilterBtn" class="btn-drawer-ext" title="粘贴外部简介并纳入本机私密背调与对比">粘贴外部简介</button>
+            <button type="button" id="resetMatchFilterBtn" class="btn-drawer-reset" title="重置高级筛选条件">重置筛选</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="smallCityGuideCard" class="small-city-guide-card hidden" role="region" aria-label="小城定制爬取场景引导"></div>
+      <div id="candidateGrid" class="candidate-grid"></div>
+      <div id="matchPagination" class="pagination-bar"></div>
+      <div id="matchCityChannelMapMount" class="ccm-mount ccm-mount-match" aria-label="当前城市渠道地图与避坑指南"></div>
+    </section>
+
+    <!-- ==================== TAB: 同城相亲池（V5.14.0 10v10 三轮闪约 × 阅后即焚防截屏） ==================== -->
+    <section id="panel-pool" class="tab-panel" aria-label="同城相亲池"></section>
+
+    <!-- ==================== TAB: 相亲树洞（V5.12.0 小木虫式真实交流社区） ==================== -->
+    <section id="panel-treehole" class="tab-panel" aria-label="相亲树洞"></section>
+
+    <!-- ==================== TAB: 多维检索 ==================== -->
+    <section id="panel-retrieve" class="tab-panel">
+      <div class="surface-card retrieve-card">
+        <div class="section-head retrieve-head">
+          <div>
+            <h2 class="section-title">多维交叉检索</h2>
+            <p class="section-desc">支持多条件交叉筛选、关键词包含排除、链接分享与对比导出。</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" id="toggleRetrieveFormBtn" class="btn btn-outline btn-sm retrieve-fold-btn" aria-expanded="true" aria-controls="retrieveForm">收起筛选</button>
+            <button type="button" id="openRetrieveTriageBtn" class="btn-triage-launch tabular" title="将多维交叉检索命中的全部结果一键导入 200→15 极速筛人工作台">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+              <span>200→15 极速筛人</span>
+              <span id="retrieveTriageCountBadge" class="triage-count-chip">0</span>
+            </button>
+            <button type="button" id="copyQueryUrlBtn" class="btn btn-outline btn-sm">复制检索链接</button>
+            <button type="button" id="exportRetrieveCsvBtn" class="btn btn-outline btn-sm">导出结果 CSV</button>
+          </div>
+        </div>
+
+        <div id="retrieveCollapsedSummary" class="retrieve-collapsed-summary hidden" role="button" tabindex="0" aria-label="展开筛选条件"></div>
+
+        <form id="retrieveForm" class="retrieve-form">
+          <div class="retrieve-primary-row">
+            <label class="retrieve-field retrieve-field-gender">
+              <span class="retrieve-field-label">性别</span>
+              <select name="r_gender">
+                <option value="">不限</option>
+                <option value="F">女嘉宾</option>
+                <option value="M">男嘉宾</option>
+              </select>
+            </label>
+            <label class="retrieve-field retrieve-field-cities">
+              <span class="retrieve-field-label">城市</span>
+              <input type="text" name="r_cities" placeholder="杭州 北京 上海…" />
+            </label>
+            <div class="retrieve-field retrieve-field-age">
+              <span class="retrieve-field-label">年龄</span>
+              <div class="retrieve-range-pair">
+                <input type="number" name="r_age_min" placeholder="最小" min="18" max="75" aria-label="最小年龄" />
+                <span class="range-sep" aria-hidden="true">–</span>
+                <input type="number" name="r_age_max" placeholder="最大" min="18" max="75" aria-label="最大年龄" />
+              </div>
+            </div>
+            <label class="retrieve-field retrieve-field-edu">
+              <span class="retrieve-field-label">最低学历</span>
+              <select name="r_edu_min">
+                <option value="0">不限</option>
+                <option value="2">大专及以上</option>
+                <option value="3">本科及以上</option>
+                <option value="4">硕士 / 博士</option>
+                <option value="5">仅博士</option>
+              </select>
+            </label>
+            <label class="retrieve-field retrieve-field-inc">
+              <span class="retrieve-field-label">包含关键词</span>
+              <input type="text" name="r_inc" placeholder="空格分隔，如：教师 运动" />
+            </label>
+            <label class="retrieve-field retrieve-field-view">
+              <span class="retrieve-field-label">视图</span>
+              <select name="r_view" id="retrieveViewMode">
+                <option value="table">紧凑对比表</option>
+                <option value="cards">精致卡片</option>
+              </select>
+            </label>
+            <div class="retrieve-primary-actions">
+              <button type="button" id="toggleRetrieveMoreBtn" class="btn-filter-trigger" aria-expanded="false" aria-controls="retrieveMoreDrawer"><span>更多条件</span><span id="retrieveMoreCount" class="filter-count-badge hidden">0</span></button>
+              <button type="button" id="resetRetrieveBtn" class="btn btn-outline btn-sm">重置</button>
+              <button type="submit" class="btn btn-primary btn-sm">应用筛选</button>
+            </div>
+          </div>
+
+          <div id="retrieveMoreDrawer" class="retrieve-more-drawer hidden" role="region" aria-label="更多筛选条件">
+            <div class="retrieve-more-grid">
+              <label class="retrieve-field">
+                <span class="retrieve-field-label">最低身高 cm</span>
+                <input type="number" name="r_h_min" placeholder="如 160" min="140" max="210" />
+              </label>
+              <label class="retrieve-field">
+                <span class="retrieve-field-label">最高身高 cm</span>
+                <input type="number" name="r_h_max" placeholder="如 188" min="140" max="215" />
+              </label>
+              <label class="retrieve-field">
+                <span class="retrieve-field-label">岗位属性</span>
+                <select name="r_tizhi">
+                  <option value="">不限</option>
+                  <option value="1">体制内 / 国企 / 高校医疗</option>
+                  <option value="0">市场化企业 / 自营</option>
+                </select>
+              </label>
+              <label class="retrieve-field">
+                <span class="retrieve-field-label">购房情况</span>
+                <select name="r_house">
+                  <option value="">不限</option>
+                  <option value="1">明确已购房</option>
+                </select>
+              </label>
+              <label class="retrieve-field">
+                <span class="retrieve-field-label">婚姻状况</span>
+                <select name="r_marital">
+                  <option value="">不限</option>
+                  <option value="未婚">仅未婚</option>
+                  <option value="离异">离异</option>
+                </select>
+              </label>
+              <label class="retrieve-field">
+                <span class="retrieve-field-label">数据池范围</span>
+                <select name="r_pool">
+                  <option value="all">全量合并池</option>
+                  <option value="public_only">全站公开快照</option>
+                  <option value="custom_only">小城定制采集池</option>
+                  <option value="user_only">仅我的本地补录</option>
+                  <option value="shuobo_only">硕博联谊归档源</option>
+                </select>
+              </label>
+              <label class="retrieve-field">
+                <span class="retrieve-field-label">风险等级</span>
+                <select name="r_risk">
+                  <option value="">全部风险</option>
+                  <option value="low">仅看低风险</option>
+                  <option value="low_med">排除高风险</option>
+                  <option value="high">仅看高风险预警</option>
+                </select>
+              </label>
+              <label class="retrieve-field">
+                <span class="retrieve-field-label">排除关键词</span>
+                <input type="text" name="r_exc" placeholder="出现任一即剔除，如：抽烟 异地" />
+              </label>
+              <label class="retrieve-field">
+                <span class="retrieve-field-label">体型轮廓</span>
+                <select id="r_body_type" name="body_type">
+                  <option value="">不限</option>
+                  <option value="has_hw">已填身高体重</option>
+                  <option value="slim">纤细 · 偏瘦</option>
+                  <option value="fit">匀称</option>
+                  <option value="athletic">健硕 · 微壮</option>
+                  <option value="full">丰润 · 敦实</option>
+                </select>
+              </label>
+            </div>
+            <div class="retrieve-checks-row">
+              <label class="check-label include-unknown-check-label" title="开启后，身高/房车/收入未注明的档案不会被一刀切淘汰，而是降权排在已注明匹配者之后">
+                <input type="checkbox" name="r_include_unknown" id="retrieveIncludeUnknownChk" checked />
+                <span>包含未注明身高/房车/收入（降权不清零）</span>
+              </label>
+              <label class="check-label">
+                <input type="checkbox" name="r_zero_warn" />
+                <span>仅零反向门槛冲突</span>
+              </label>
+              <label class="check-label" title="仅保留原帖标注附图或经平台实名核验的嘉宾档案">
+                <input type="checkbox" id="r_photo_only" name="photo_only" />
+                <span>仅看标注附图/实名源</span>
+              </label>
+              <label class="check-label tier3-check-label" title="默认屏蔽 3·15 涉诉争议商业婚恋站，勾选仅用于大盘对照且彻底断链">
+                <input type="checkbox" name="r_include_tier3" id="retrieveIncludeTier3Chk" />
+                <span>含争议商业源参照（已断链）</span>
+              </label>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div id="retrieveSummaryStrip" class="retrieve-summary-bar"></div>
+      <div id="retrieveResultContainer"></div>
+      <div id="retrievePagination" class="pagination-bar"></div>
+    </section>
+
+    <!-- ==================== TAB 3: 小城实时找人 ==================== -->
+    <section id="panel-custom-crawl" class="tab-panel" aria-label="小城实时找人与公开源发现工作台">
+      <div class="cc-header-banner">
+        <div class="cc-header-left">
+          <div class="cc-title-row">
+            <h2 class="page-title" style="margin:0;">小城实时找人</h2>
+            <span id="ccApiStatusPill" class="cc-api-pill">
+              <span class="cc-api-dot" aria-hidden="true"></span>
+              <span id="ccApiStatusText">正在检测本地服务…</span>
+            </span>
+            <button type="button" id="ccSearchApiStatusPill" class="cc-search-api-pill zero-key" title="点击配置可选的开放域搜索引擎 API Key（Bocha / Serper / Brave / Tavily）">
+              <span class="cc-api-dot" aria-hidden="true"></span>
+              <span id="ccSearchApiStatusText">免费直采模式 · 可选配搜索引擎</span>
+            </button>
+          </div>
+          <p class="section-desc" style="margin-top:4px;">输入任意地级市或县级市，自动发现当地公开相亲与社区来源，免费直采并自动过滤商业红娘站。</p>
+        </div>
+      </div>
+
+      <!-- 本地源目录条：展示该城已验证激活的本地源、伪本地化拦截数与重探按钮 -->
+      <div id="ccLocalSourcesBar" class="cc-local-sources-bar hidden" role="region" aria-label="本城已验证本地源目录">
+        <div class="cc-local-sources-main">
+          <span class="cc-local-sources-label" id="ccLocalSourcesTitle">本城公开来源</span>
+          <div id="ccLocalSourcesChips" class="cc-local-sources-chips"></div>
+        </div>
+        <div class="cc-local-sources-actions">
+          <span id="ccLocalSourcesBlockedPill" class="cc-blocked-source-pill hidden"></span>
+          <button type="button" id="ccRediscoverSourcesBtn" class="btn btn-outline btn-xs" title="重新发现该城市的公开相亲与社区来源">
+            重新发现本地源
+          </button>
+        </div>
+      </div>
+
+      <!-- 城市渠道地图与避坑指南折叠卡（默认折叠，零商业返佣外链） -->
+      <div id="ccCityChannelMapMount" class="ccm-mount" aria-label="城市渠道地图与避坑指南"></div>
+
+      <div class="cc-workspace-grid">
+        <!-- 左栏 A：选择城市与条件 -->
+        <div class="surface-card cc-config-card" id="customCrawlConfigCard">
+          <div class="section-head compact">
+            <div>
+              <h3 class="sub-title">选择城市与条件</h3>
+              <p class="muted-small">支持任意地级市或县级市，自动发现本地公开社区并实时检索。</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="ccSyncProfileBtn" class="btn btn-outline btn-xs" title="一键同步我的画像择偶偏好">
+                从我的画像同步
+              </button>
+              <button type="button" id="toggleCcConfigBtn" class="btn btn-outline btn-xs" aria-expanded="true" aria-controls="customCrawlForm">
+                收起条件
+              </button>
+            </div>
+          </div>
+
+          <div id="ccConfigCollapsedSummary" class="cc-collapsed-summary hidden" role="button" tabindex="0" aria-label="展开修改城市与检索条件"></div>
+
+          <form id="customCrawlForm" class="stack-form">
+            <div class="field-grid-2">
+              <label><span>目标小城 <span class="req-star">*</span></span>
+                <input type="text" id="ccCityInput" name="city" placeholder="如：嘉兴、绍兴、芜湖、绵阳…" required autocomplete="off" />
+              </label>
+              <label>县区 / 乡镇补充（选填）
+                <input type="text" id="ccCountyInput" name="county" placeholder="如：桐乡 / 义乌 / 昆山" autocomplete="off" />
+              </label>
+            </div>
+
+            <div class="cc-hot-cities">
+              <span class="cc-sub-lbl">热门城市快选：</span>
+              <div class="cc-hot-chips" id="ccHotCityChips" role="group" aria-label="热门小城一键快选">
+                <button type="button" class="cc-city-chip" data-cc-city="武汉">武汉</button>
+                <button type="button" class="cc-city-chip" data-cc-city="嘉兴">嘉兴</button>
+                <button type="button" class="cc-city-chip" data-cc-city="绍兴">绍兴</button>
+                <button type="button" class="cc-city-chip" data-cc-city="上饶">上饶</button>
+                <button type="button" class="cc-city-chip" data-cc-city="常州">常州</button>
+                <button type="button" class="cc-city-chip" data-cc-city="金华">金华</button>
+                <button type="button" class="cc-city-chip" data-cc-city="台州">台州</button>
+                <button type="button" class="cc-city-chip" data-cc-city="南通">南通</button>
+                <button type="button" class="cc-city-chip cc-hot-chip-extra" data-cc-city="徐州">徐州</button>
+                <button type="button" class="cc-city-chip cc-hot-chip-extra" data-cc-city="芜湖">芜湖</button>
+                <button type="button" class="cc-city-chip cc-hot-chip-extra" data-cc-city="绵阳">绵阳</button>
+                <button type="button" class="cc-city-chip cc-hot-chip-extra" data-cc-city="泉州">泉州</button>
+                <button type="button" class="cc-city-chip cc-hot-chip-extra" data-cc-city="洛阳">洛阳</button>
+                <button type="button" class="cc-city-chip cc-hot-chip-extra" data-cc-city="烟台">烟台</button>
+                <button type="button" class="cc-city-chip cc-hot-chip-extra" data-cc-city="威海">威海</button>
+                <button type="button" class="cc-city-chip cc-hot-chip-extra" data-cc-city="宜昌">宜昌</button>
+                <button type="button" class="cc-city-chip cc-hot-chip-extra" data-cc-city="桂林">桂林</button>
+                <button type="button" class="cc-city-chip cc-hot-chip-extra" data-cc-city="大理">大理</button>
+                <button type="button" class="cc-city-chip cc-hot-chip-extra" data-cc-city="保定">保定</button>
+                <button type="button" id="ccHotCitiesExpandBtn" class="cc-city-chip cc-hot-expand-btn" aria-expanded="false">展开全部 19 城</button>
+              </div>
+            </div>
+
+            <details class="cc-fold-details" id="ccPrefDetails">
+              <summary class="cc-fold-summary">
+                <span class="cc-fold-title">检索偏好 &amp; 关键词</span>
+                <span id="ccPrefSummaryTag" class="cc-fold-summary-tag">默认全城宽采 · 不限</span>
+              </summary>
+              <div class="cc-fold-body">
+                <div class="cc-group-title" id="ccPrefGroupTitle">检索偏好 <span id="ccPrefScopeTag" class="cc-pref-scope-tag">默认全城宽采 · 偏好用于排序打分</span></div>
+                <div class="cc-pref-grid cc-pref-muted" id="ccPrefGrid">
+                  <label>寻找性别
+                    <select id="ccGenderSelect" name="gender">
+                      <option value="">不限</option>
+                      <option value="F">女嘉宾</option>
+                      <option value="M">男嘉宾</option>
+                    </select>
+                  </label>
+                  <label>最小年龄
+                    <input type="number" id="ccAgeMinInput" name="age_min" min="18" max="70" placeholder="不限" />
+                  </label>
+                  <label>最大年龄
+                    <input type="number" id="ccAgeMaxInput" name="age_max" min="18" max="75" placeholder="不限" />
+                  </label>
+                  <label>最低学历
+                    <select id="ccEduMinSelect" name="edu_min">
+                      <option value="0">不限</option>
+                      <option value="2">大专+</option>
+                      <option value="3">本科+</option>
+                      <option value="4">硕士+</option>
+                      <option value="5">仅博士</option>
+                    </select>
+                  </label>
+                </div>
+                <label id="ccKeywordsWrap" class="cc-pref-muted">特色关键词（空格分隔，选填）
+                  <input type="text" id="ccKeywordsInput" name="keywords" placeholder="建议留空以获取更全的本地公开嘉宾" />
+                </label>
+              </div>
+            </details>
+
+            <label class="check-label cc-province-check" title="当本城公开样本偏少时，勾选后同步检索同省周边地级市，通常可扩大 3~5 倍候选池">
+              <input type="checkbox" id="ccExpandProvinceChk" name="expand_province" />
+              <span><strong>同时覆盖同省周边城市</strong>（样本偏少时可扩大 3~5 倍候选池）</span>
+            </label>
+
+            <details class="cc-fold-details" id="ccModeDetails">
+              <summary class="cc-fold-summary">
+                <span class="cc-fold-title">检索引擎模式</span>
+                <span id="ccModeSummaryTag" class="cc-fold-summary-tag">免费多源直采 · 默认免费</span>
+              </summary>
+              <div class="cc-fold-body">
+                <div class="cc-modes-list" role="radiogroup" aria-label="检索引擎模式">
+                  <label class="cc-mode-card active" data-crawl-mode="rule_live">
+                    <input type="radio" name="cc_mode" value="rule_live" checked />
+                    <div class="cc-mode-body">
+                      <div class="cc-mode-head">
+                        <strong>免费多源直采</strong>
+                        <span class="cc-mode-free">默认 · 免费</span>
+                      </div>
+                      <p>无需登录或授权，自动发现并直采当地公开相亲社区与全国公开名录，全程零费用。</p>
+                    </div>
+                  </label>
+
+                  <label class="cc-mode-card" data-crawl-mode="clarvy_ai">
+                    <input type="radio" name="cc_mode" value="clarvy_ai" />
+                    <div class="cc-mode-body">
+                      <div class="cc-mode-head">
+                        <strong>AI 智能扩源与提纯</strong>
+                        <span class="cc-mode-rec">轻量槽</span>
+                      </div>
+                      <p>常规名录依然免费直采；AI 仅用于新城市冷启动扩源、公开摘要提炼与长帖信息整理。</p>
+                      <div class="cc-mode-inline-bar" id="ccAiModeControls">
+                        <span id="ccRouteBadge" class="cc-route-badge" title="可在右上角 AI 引擎弹窗双槽位面板统一选型">轻量槽：平台自动调度</span>
+                        <span id="ccKeyReadyBadge" class="cc-key-badge">检测中…</span>
+                        <button type="button" id="ccOpenAiKeyBtn" class="btn btn-primary btn-xs">一键授权从简 AI</button>
+                      </div>
+                      <div id="ccMaxAiPagesWrap" class="cc-ai-pages-bar hidden">
+                        <label class="cc-ai-pages-lbl" for="ccMaxAiPagesInput">
+                          <span>单轮 AI 精抽页数上限</span>
+                          <input type="number" id="ccMaxAiPagesInput" name="max_ai_pages" min="0" max="10" value="3" />
+                          <span>页（0~10）</span>
+                        </label>
+                        <span class="cc-ai-pages-hint">常规免费直采不计入此上限，严格控本</span>
+                      </div>
+                    </div>
+                  </label>
+
+                  <label class="cc-mode-card" data-crawl-mode="copilot">
+                    <input type="radio" name="cc_mode" value="copilot" />
+                    <div class="cc-mode-body">
+                      <div class="cc-mode-head">
+                        <strong>对话协同导入</strong>
+                        <span class="cc-mode-tag">免配置</span>
+                      </div>
+                      <p>一键生成该城市的专属检索指令，前往从简对话页执行后粘贴 JSON 即可自动脱敏入库。</p>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </details>
+
+            <!-- 模式 3 协同回填抽屉 -->
+            <div id="ccCopilotPanel" class="cc-copilot-panel hidden">
+              <div class="section-head compact">
+                <strong>小城对话协同指令与 JSON 回填</strong>
+                <div class="btn-row">
+                  <button type="button" id="ccCopyCopilotBtn" class="btn btn-outline btn-xs">复制指令</button>
+                  <a href="https://claudeai.chat" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-xs">打开从简Clarvy ↗</a>
+                </div>
+              </div>
+              <label>小城专属检索提取指令（自动随上方条件更新）
+                <textarea id="ccCopilotPromptOut" rows="4" readonly></textarea>
+              </label>
+              <label>粘贴模型返回的 JSON 代码块
+                <textarea id="ccCopilotReplyIn" rows="4" placeholder="粘贴包含 ```json [ ... ] ``` 的模型回复，系统将自动脱敏、过滤争议商业站与过期旧帖…"></textarea>
+              </label>
+              <div class="form-footer-row">
+                <span class="muted-small">遵循高级设置中的共享池选项，一键解析并重算双向匹配分</span>
+                <button type="button" id="ccCopilotImportBtn" class="btn btn-primary btn-sm">一键解析入库</button>
+              </div>
+            </div>
+
+            <!-- 高级采集模式与来源设置（默认折叠，所有默认勾选策略 100% 生效） -->
+            <details class="cc-advanced-details" id="ccAdvancedDetails">
+              <summary>采集模式与高级来源设置</summary>
+              <div class="cc-details-body">
+                <div class="cc-wide-ingest-box" id="ccWideIngestBox">
+                  <label class="check-label cc-wide-ingest-label">
+                    <input type="checkbox" id="ccWideIngestChk" name="wide_ingest" checked />
+                    <span>
+                      <strong>全城宽采模式（推荐）</strong>：完整收录当地公开嘉宾入共享池，结果页按你的个人择偶画像打分排序
+                    </span>
+                  </label>
+                  <div id="ccWideIngestHint" class="cc-wide-ingest-hint">
+                    已解除检索期硬过滤，避免遗漏未标注学历或完整信息较少的真人档案；取消勾选则仅收录完全符合上方条件者。
+                  </div>
+                </div>
+
+                <div class="cc-group-title" style="margin-top:10px;">跨平台公开源通道</div>
+                <div class="cc-channels-list">
+                  <label class="cc-check-card">
+                    <input type="checkbox" name="cc_channel" value="local_forum" checked />
+                    <div class="cc-check-body">
+                      <strong>全国公开名录 + 本地相亲社区直采 <span class="gov-tier-pill t1">免费直采</span></strong>
+                      <span>自动覆盖多地公开名录并发现当地相亲论坛与地方社区</span>
+                    </div>
+                  </label>
+                  <label class="cc-check-card">
+                    <input type="checkbox" name="cc_channel" value="mfxqw" checked />
+                    <div class="cc-check-body">
+                      <strong>免费相亲网公开名录 <span class="gov-tier-pill t2">免费扩量</span></strong>
+                      <span>全国地市免费公开征婚列表，支持断点续挖与免费详情补全</span>
+                    </div>
+                  </label>
+                  <label class="cc-check-card">
+                    <input type="checkbox" name="cc_channel" value="tieba" checked />
+                    <div class="cc-check-body">
+                      <strong>开放社区与贴吧公开摘要 <span class="gov-tier-pill t1">公开线索</span></strong>
+                      <span>从公开搜索摘要中提取贴吧、知乎、豆瓣等公开交友线索（合规跳过登录墙）</span>
+                    </div>
+                  </label>
+                  <label class="cc-check-card">
+                    <input type="checkbox" name="cc_channel" value="web_search" checked />
+                    <div class="cc-check-body">
+                      <strong>全网公开专栏与搜索引擎补充 <span class="gov-tier-pill t2">自动扩展</span></strong>
+                      <span>地方专栏公开页直读，配了搜索引擎 Key 时自动提升开放域召回</span>
+                    </div>
+                  </label>
+                  <label class="cc-check-card">
+                    <input type="checkbox" id="ccCustomUrlsToggle" />
+                    <div class="cc-check-body">
+                      <strong>追加指定公开链接（最多 5 条）</strong>
+                      <span>填入自备的小城论坛或公开相亲帖 URL，自动过滤商业红娘站</span>
+                    </div>
+                  </label>
+                </div>
+                <div id="ccCustomUrlsWrap" class="hidden">
+                  <textarea id="ccCustomUrlsInput" rows="3" placeholder="每行一条公开 URL，例如：&#10;https://jiaxing.19lou.com/forum-...&#10;https://tieba.baidu.com/p/..."></textarea>
+                </div>
+
+                <label class="check-label cc-share-check" style="margin-top:10px;">
+                  <input type="checkbox" id="ccSharePoolChk" checked />
+                  <span>脱敏后同步沉淀至本站小城共享池（方便同城后续用户查阅；取消勾选则仅存于当前浏览器）</span>
+                </label>
+
+                <div class="cc-compliance-strip" style="margin-top:8px;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <polyline points="9 12 11 14 15 10" />
+                  </svg>
+                  <span><strong>合规反诈保护：</strong>自动过滤争议商业红娘站 · 严守 3 年时效 · 自动隐藏手机/微信号 · 遇验证码或登录墙合规跳过</span>
+                </div>
+              </div>
+            </details>
+
+            <div class="cc-actions-bar">
+              <button type="submit" id="ccStartStopBtn" class="btn btn-primary cc-start-btn">
+                开始实时检索
+              </button>
+              <button type="button" id="ccSyncProfileBtnBottom" class="btn btn-outline btn-sm">同步我的画像</button>
+              <button type="button" id="ccGenCopilotBtn" class="btn btn-ghost btn-sm">生成协同指令</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 右栏 B：检索进度与控制台 -->
+        <div class="stack-col cc-console-col">
+          <div class="surface-card cc-console-card" id="customCrawlConsoleCard">
+            <div class="section-head compact">
+              <div>
+                <h3 class="sub-title">检索进度与控制台</h3>
+                <p id="ccProgressLabel" class="muted-small">选择目标小城后点击「开始实时检索」，实时查看发现进度、脱敏入库与双向匹配结果。</p>
+              </div>
+              <div class="btn-row">
+                <span id="ccRunStateBadge" class="cc-state-badge idle">待命</span>
+                <button type="button" id="toggleCcConsoleBtn" class="btn btn-ghost btn-xs" aria-expanded="true" aria-controls="ccConsoleBody">收起</button>
+              </div>
+            </div>
+
+            <div id="ccConsoleCollapsedSummary" class="cc-collapsed-summary hidden" role="button" tabindex="0" aria-label="展开控制台"></div>
+
+            <div id="ccConsoleBody" class="cc-console-body">
+            <div class="cc-progress-track" aria-hidden="true">
+              <div id="ccProgressBarFill" class="cc-progress-fill" style="width:0%"></div>
+            </div>
+
+            <!-- 核心 3 项人类可读指标 -->
+            <div class="cc-metrics-grid cc-metrics-primary tabular" id="ccMetricsGrid">
+              <div class="cc-metric-box">
+                <span class="cc-m-lbl">已发现页面</span>
+                <strong class="cc-m-val" id="ccMetricPages">0</strong>
+              </div>
+              <div class="cc-metric-box emerald">
+                <span class="cc-m-lbl">新增嘉宾</span>
+                <strong class="cc-m-val" id="ccMetricExtracted">0</strong>
+              </div>
+              <div class="cc-metric-box">
+                <span class="cc-m-lbl">AI 消耗</span>
+                <strong class="cc-m-val" id="ccMetricTokens">0</strong>
+                <span class="cc-m-sub" id="ccMetricTokensSub">免费直采</span>
+              </div>
+            </div>
+
+            <!-- AI 实时执行可视化状态条 -->
+            <div id="ccAiTelemetryBar" class="cc-ai-telemetry-bar hidden" role="region" aria-label="AI 模式实时执行状态">
+              <div class="cc-ai-tel-head">
+                <div id="ccAiTelemetryBadges" class="cc-ai-tel-badges"></div>
+                <span id="ccAiTelemetryModel" class="cc-ai-tel-model tabular"></span>
+              </div>
+              <div id="ccAiPlannedQueriesRow" class="cc-ai-tel-queries hidden"></div>
+            </div>
+
+            <!-- 省内辐射引导条 -->
+            <div id="ccProvinceExpandBanner" class="cc-province-banner hidden" role="region" aria-label="同省周边辐射引导">
+              <div class="cc-province-banner-text">
+                <strong id="ccProvinceBannerTitle">本城候选样本偏少？一键覆盖同省周边城市</strong>
+                <span id="ccProvinceBannerDesc">自动扩展同省相邻城市公开名录，通常可扩大 3~5 倍候选池，并清晰标注「本城 / 同地级市 / 省内周边」。</span>
+              </div>
+              <button type="button" id="ccQuickExpandProvinceBtn" class="btn btn-primary btn-xs">
+                一键覆盖周边 →
+              </button>
+            </div>
+
+            <!-- 续挖与详情补全工具栏 -->
+            <div id="ccQuickToolsBar" class="cc-quick-tools-bar">
+              <div class="cc-coverage-summary tabular" id="ccCoverageSummary">
+                <span class="cc-cov-title">信息完整度</span>
+                <span class="cc-cov-pill" id="ccCovHeight">身高 —</span>
+                <span class="cc-cov-pill" id="ccCovIncome">收入 —</span>
+                <span class="cc-cov-pill" id="ccCovReq">择偶 —</span>
+                <span class="cc-cov-pill muted" id="ccCursorInfoPill">待命</span>
+              </div>
+              <div class="cc-tools-btns">
+                <button type="button" id="ccDeepDigBtn" class="btn btn-primary btn-xs hidden" title="继续检索下一批公开档案（免费）">
+                  继续加载下一批
+                </button>
+                <button type="button" id="ccResetCursorCrawlBtn" class="btn btn-ghost btn-xs hidden" title="重置检索进度，从第 1 页重新扫描">
+                  从头重扫
+                </button>
+                <button type="button" id="ccEnrichDetailsBtn" class="btn btn-outline btn-xs" title="免费读取公开详情页，补齐身高、年收入、房车与择偶要求">
+                  补全高匹配详情
+                </button>
+                <button type="button" id="ccRefineProfilesBtn" class="btn btn-ai-refine btn-xs" title="使用轻量槽 AI 提炼本城前 12 位嘉宾的核心亮点摘要与标签">
+                  <span>AI 提纯档案</span>
+                  <span id="ccRefineCostBadge" class="ai-btn-cost-badge hidden"></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 渠道命中诊断摘要条 -->
+            <div id="ccChannelDiagWrap" class="cc-diag-wrap hidden" aria-label="来源命中概览">
+              <div class="cc-diag-head">
+                <span>来源命中概览</span>
+                <span id="ccDiagSummaryText" class="muted-small tabular"></span>
+              </div>
+              <div id="ccChannelDiagList" class="cc-diag-list"></div>
+            </div>
+
+            <!-- 折叠技术流水线、风控拦截计数与执行日志（默认折叠，所有 IDs 实时更新） -->
+            <details class="cc-tech-details" id="ccTechDetails">
+              <summary>查看采集流水线与执行日志</summary>
+              <div class="cc-details-body">
+                <ol class="cc-stepper" id="ccStepper" aria-label="实时检索四步流程">
+                  <li class="cc-step" data-step="plan">
+                    <span class="cc-step-num">1</span>
+                    <div class="cc-step-info">
+                      <strong>发现本地源</strong>
+                      <span>匹配与复用</span>
+                    </div>
+                  </li>
+                  <li class="cc-step" data-step="discover">
+                    <span class="cc-step-num">2</span>
+                    <div class="cc-step-info">
+                      <strong>多源直采</strong>
+                      <span>名录与本地社区</span>
+                    </div>
+                  </li>
+                  <li class="cc-step" data-step="extract">
+                    <span class="cc-step-num">3</span>
+                    <div class="cc-step-info">
+                      <strong>公开摘要提取</strong>
+                      <span>多社区线索整理</span>
+                    </div>
+                  </li>
+                  <li class="cc-step" data-step="commit">
+                    <span class="cc-step-num">4</span>
+                    <div class="cc-step-info">
+                      <strong>脱敏入库</strong>
+                      <span>汇总并重算匹配</span>
+                    </div>
+                  </li>
+                </ol>
+
+                <div class="cc-tech-metrics-row tabular">
+                  <div class="cc-metric-box accent">
+                    <span class="cc-m-lbl">已过滤商业站</span>
+                    <strong class="cc-m-val" id="ccMetricBlockedT3">0</strong>
+                  </div>
+                  <div class="cc-metric-box amber">
+                    <span class="cc-m-lbl">合规跳过受阻</span>
+                    <strong class="cc-m-val" id="ccMetricSkipped">0</strong>
+                  </div>
+                </div>
+
+                <div class="cc-log-wrap">
+                  <div class="cc-log-head">
+                    <span>实时执行日志</span>
+                    <button type="button" id="ccClearLogBtn" class="cc-log-clear-btn">清空日志</button>
+                  </div>
+                  <div id="ccLogStream" class="cc-log-stream" role="log" aria-live="polite">
+                    <div class="cc-log-empty">尚未运行实时检索任务。在左侧选择小城（如 上饶 / 常州 / 嘉兴 / 绍兴 / 芜湖）可秒查共享池存量并一键免费直采。</div>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <!-- 结果偏少时的友好下一步引导 -->
+            <div id="ccNextStepBar" class="cc-next-step-bar hidden" role="region" aria-label="下一步检索建议"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 独立全宽结果区：本城候选池与本次新发现嘉宾卡片流（桌面 3 列宽卡 + 分页） -->
+      <div class="surface-card cc-live-card-box cc-live-fullwidth" id="ccLiveCandidatesWrap">
+        <div class="section-head compact">
+          <div>
+            <h3 class="sub-title">本城候选嘉宾 <span id="ccLiveCountBadge" class="tab-badge tabular">0</span></h3>
+            <p id="ccLiveSubDesc" class="muted-small">切换小城自动秒查共享池存量；支持按地理范围筛选、分页浏览与双向匹配。</p>
+          </div>
+          <div class="btn-row">
+            <label class="cc-unknown-gender-chip" id="ccIncludeUnknownGenderWrap" title="开启后保留未注明性别的公开摘要/短帖线索">
+              <input type="checkbox" id="ccIncludeUnknownGenderChk" checked />
+              <span>包含未注明性别</span>
+            </label>
+            <button type="button" id="openExternalImportCcBtn" class="btn btn-outline btn-xs" title="粘贴二狗/青藤/过早客等外部简介，仅存本机浏览器并支持 AI 背调与横向 PK">
+              <span>粘贴外部简介</span>
+              <span id="externalCandCountCc" class="ext-count-chip tabular hidden">0</span>
+            </button>
+            <button type="button" id="ccViewCityInMatchBtn" class="btn btn-primary btn-xs hidden">
+              在双向匹配中查看全部 →
+            </button>
+          </div>
+        </div>
+        <div id="ccScopeFilterBar" class="cc-scope-filter-bar hidden" role="group" aria-label="按地理范围筛选"></div>
+        <div id="ccExternalCandidatesStrip" class="ext-inline-strip hidden" aria-label="我的外部候选"></div>
+        <div id="ccLiveCandidatesGrid" class="cc-live-grid">
+          <div class="cc-live-empty">选择小城即可秒查已有存量，或点击「开始实时检索」即时发现当地公开嘉宾。</div>
+        </div>
+        <div id="ccLivePagination" class="pagination-bar cc-live-pagination"></div>
+        <div id="ccDeepDigBottomWrap" class="cc-deep-dig-bottom hidden">
+          <span id="ccDeepDigBottomMeta" class="muted-small tabular">当前公开名录仍有更多页可继续加载</span>
+          <button type="button" id="ccDeepDigBottomBtn" class="btn btn-primary btn-sm">
+            继续加载下一批（+50~100 人）
+          </button>
+        </div>
+      </div>
+
+      <!-- 底部全宽区块 C：已沉淀小城共享池与历史任务 -->
+      <div class="surface-card cc-pool-section" id="customCrawlPoolSection">
+        <div class="section-head compact">
+          <div>
+            <h3 class="sub-title">已沉淀小城共享池</h3>
+            <p id="ccPoolMetaDesc" class="muted-small">所有通过「小城定制」沉淀的合规脱敏档案均可跨用户复用，点击「查看匹配」一键并入全站双向匹配评分。</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="ccRefreshPoolBtn" class="btn btn-outline btn-xs">刷新共享池</button>
+          </div>
+        </div>
+
+        <div id="ccCitiesGrid" class="cc-cities-grid"></div>
+        <div id="ccCitiesExpandWrap" class="cc-cities-expand-wrap hidden">
+          <button type="button" id="ccPoolCitiesExpandBtn" class="btn btn-outline btn-xs" aria-expanded="false">展开全部城市</button>
+        </div>
+
+        <details class="cc-history-details" id="ccHistoryDetails">
+          <summary class="cc-history-summary">
+            <span class="cc-group-title" style="margin:0;">最近小城检索记录</span>
+            <span id="ccRecentJobsCountTag" class="muted-small tabular">0 条</span>
+          </summary>
+          <div class="cc-jobs-block">
+            <div class="table-scroll">
+              <table class="data-table tabular" id="ccRecentJobsTable">
+                <thead>
+                  <tr>
+                    <th>执行时间</th>
+                    <th>目标小城</th>
+                    <th>引擎模式</th>
+                    <th>状态</th>
+                    <th>新增嘉宾</th>
+                    <th>计划摘要</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td colspan="6" class="muted-small" style="text-align:center;padding:18px;">暂无历史检索记录</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 链接补录 ==================== -->
+    <section id="panel-supplement" class="tab-panel">
+      <div class="editorial-callout">
+        <div class="callout-accent" aria-hidden="true"></div>
+        <div class="callout-body">
+          <strong>免费开放 · 透明按需计费</strong>
+          <p>
+            公开数据检索、双向匹配、统计看板与浏览器本地规则解析永久免费开放。仅当您主动调用
+            <a href="https://claudeai.chat" target="_blank" rel="noopener noreferrer">从简Clarvy（claudeai.chat）</a>
+            大模型提取复杂长文或生成深度诊断时，按本人账户实际消耗 Token 计费。所有补录文本在浏览器本地自动掩码脱敏私人联系方式。
+          </p>
+        </div>
+      </div>
+
+      <div class="two-col-layout">
+        <!-- 左栏：链接补录 + 本地包管理 -->
+        <div class="stack-col">
+          <div class="surface-card">
+            <h2 class="section-title">通过公开链接补录</h2>
+            <p class="section-desc">支持微信公众号、搜狐号、网易号、地方相亲专栏等公开页面 URL，每行一条。</p>
+            <form id="linkSupplementForm" class="stack-form">
+              <label>公开文章链接
+                <textarea name="urls" id="suppUrlsInput" rows="4" placeholder="https://mp.weixin.qq.com/s/...&#10;https://www.sohu.com/a/..." required></textarea>
+              </label>
+              <div class="field-grid-2">
+                <label>默认城市（选填）
+                  <input type="text" name="city_hint" id="suppUrlCityInput" placeholder="如：北京 / 深圳" />
+                </label>
+                <label>来源备注（选填）
+                  <input type="text" name="title_hint" id="suppUrlTitleInput" placeholder="如：硕博联谊最新期" />
+                </label>
+              </div>
+              <div class="btn-group-wrap">
+                <button type="submit" id="directFetchUrlBtn" class="btn btn-outline">在线直连解析</button>
+                <button type="button" id="callModelExtractUrlBtn" class="btn btn-primary">AI 模型提取入库</button>
+                <span id="suppUrlAiCostHint" class="ai-inline-cost-hint tabular" title="轻量槽预估消耗"></span>
+                <button type="button" id="genClarvyPromptBtn" class="btn btn-ghost">生成提取指令</button>
+                <button type="button" id="submitGithubIssueBtn" class="btn btn-ghost">提交公共库 Issue</button>
+              </div>
+            </form>
+
+            <div id="clarvyPromptBox" class="prompt-helper-box hidden">
+              <div class="section-head compact">
+                <strong>AI 结构化提取指令已就绪</strong>
+                <div class="btn-row">
+                  <button type="button" id="copyPromptAgainBtn" class="btn btn-outline btn-sm">复制指令</button>
+                  <a href="https://claudeai.chat" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">打开从简Clarvy ↗</a>
+                </div>
+              </div>
+              <p class="muted-small">将指令发给模型后，把返回的 JSON 代码块粘贴到右侧文本框即可自动脱敏并入检索库。</p>
+              <textarea id="clarvyPromptOutput" rows="5" readonly></textarea>
+            </div>
+          </div>
+
+          <div class="surface-card soft-card">
+            <div class="section-head compact">
+              <div>
+                <h3 class="sub-title">本地补录数据包</h3>
+                <p class="muted-small">当前浏览器已保存 <strong id="userSupCountLabel" class="tabular">0</strong> 位补录嘉宾，已实时并入匹配与统计。</p>
+              </div>
+              <div class="btn-row">
+                <button type="button" id="exportUserSupJsonBtn" class="btn btn-outline btn-sm">导出 JSON</button>
+                <label class="btn btn-outline btn-sm file-btn">
+                  导入 JSON
+                  <input type="file" id="importUserSupFile" accept=".json,application/json" style="display:none;" />
+                </label>
+                <button type="button" id="clearUserSupBtn" class="btn btn-danger-ghost btn-sm">清空</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右栏：文本 / JSON 粘贴解析 -->
+        <div class="surface-card">
+          <div class="section-head compact" style="margin-bottom:4px;">
+            <div>
+              <h2 class="section-title" style="margin:0;">粘贴正文或模型 JSON 即时解析</h2>
+            </div>
+            <button type="button" id="openExternalImportSupBtn" class="btn btn-outline btn-xs" title="单人文字简介 0 Token 极速建档并接入 AI 背调与横向 PK">
+              单人简介 0 Token 极速建档
+            </button>
+          </div>
+          <p class="section-desc">支持粘贴模型返回的 JSON 数组、公众号多嘉宾合集或群接龙文本，纯本地规则拆解并自动脱敏。</p>
+          <form id="pasteImportForm" class="stack-form">
             <div class="field-grid-3">
+              <label>批次标题
+                <input type="text" name="source_title" placeholder="如：硕博联谊补录" required />
+              </label>
+              <label>来源渠道
+                <select name="source_platform">
+                  <option value="从简Clarvy模型提取补录">模型提取补录</option>
+                  <option value="微信公众号粘贴补录">微信公众号原文</option>
+                  <option value="微信相亲群接龙">相亲群接龙</option>
+                  <option value="公开链接手动补录">公开专栏粘贴</option>
+                </select>
+              </label>
+              <label>默认城市（选填）
+                <input type="text" name="city_hint" placeholder="如：上海" />
+              </label>
+            </div>
+            <label>原帖链接（选填，用于溯源）
+              <input type="url" name="source_url" placeholder="https://mp.weixin.qq.com/s/..." />
+            </label>
+            <label>正文或 JSON 代码块
+              <textarea name="raw_text" id="pasteRawTextarea" rows="10" placeholder="粘贴模型输出的 ```json [ ... ] ```&#10;或 01号女嘉宾 / PART.01 / 硕博联谊多行卡片原文…" required></textarea>
+            </label>
+            <div class="form-footer-row">
+              <button type="button" id="fillDemoTextBtn" class="btn btn-ghost btn-sm">填入测试样例</button>
+              <div class="btn-row">
+                <span id="suppTextAiCostHint" class="ai-inline-cost-hint tabular" title="轻量槽预估消耗"></span>
+                <button type="button" id="callModelExtractTextBtn" class="btn btn-outline btn-sm">AI 模型拆解原文</button>
+                <button type="submit" class="btn btn-primary btn-sm">本地规则解析入库</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 市场洞察 ==================== -->
+    <section id="panel-stats" class="tab-panel">
+      <div class="page-intro">
+        <div>
+          <h2 class="page-title">市场样本洞察</h2>
+          <p class="section-desc">基于当前已载公开脱敏样本实时聚合，点选或悬停柱体查看精确人数。</p>
+        </div>
+        <button type="button" id="statsGoCustomReportBtn" class="btn btn-outline btn-sm cr-shortcut-btn" data-open-report-tab="market_pivot">
+          定制完整相亲报告 →
+        </button>
+      </div>
+
+      <div id="statsMarketPositionMount" class="market-position-panel stats-pos-panel"></div>
+
+      <div class="kpi-strip stats-kpi-compact" id="statsKpiStrip"></div>
+
+      <div class="charts-grid">
+        <article class="surface-card chart-card">
+          <div class="chart-head">
+            <div>
+              <h3>出生年代与性别分布</h3>
+              <span class="chart-sub">各年龄段男女样本规模对照</span>
+            </div>
+            <div class="chart-legend">
+              <span><i class="swatch rose"></i>女嘉宾</span>
+              <span><i class="swatch slate"></i>男嘉宾</span>
+            </div>
+          </div>
+          <div id="chartAgeCohort" class="svg-stage"></div>
+        </article>
+
+        <article class="surface-card chart-card">
+          <div class="chart-head">
+            <div>
+              <h3>身高分布与门槛对照</h3>
+              <span class="chart-sub">男女实际身高分布对比女方最低身高要求</span>
+            </div>
+            <div class="chart-legend">
+              <span><i class="swatch rose-soft"></i>女实际</span>
+              <span><i class="swatch slate"></i>男实际</span>
+              <span><i class="swatch amber"></i>女方门槛</span>
+            </div>
+          </div>
+          <div id="chartHeightMismatch" class="svg-stage"></div>
+        </article>
+
+        <article class="surface-card chart-card">
+          <div class="chart-head">
+            <div>
+              <h3>学历层次分布</h3>
+              <span class="chart-sub">按博士、硕士、本科、大专归一化统计</span>
+            </div>
+          </div>
+          <div id="chartEducation" class="svg-stage"></div>
+        </article>
+
+        <article class="surface-card chart-card">
+          <div class="chart-head">
+            <div>
+              <h3>择偶关注维度与热门城市</h3>
+              <span class="chart-sub">左：择偶要求高频提及维度 · 右：样本热门城市分布</span>
+            </div>
+          </div>
+          <div id="chartReqAndCity" class="svg-stage"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: 数据源审计 ==================== -->
+    <section id="panel-schedule" class="tab-panel">
+      <div class="page-intro">
+        <div>
+          <h2 class="page-title">公开数据源与合规审计</h2>
+          <p class="section-desc" id="runtimeModeBanner">正在检测运行模式…</p>
+        </div>
+        <div id="localScheduleActions" class="hidden">
+          <button type="button" id="runAllSourcesBtn" class="btn btn-primary btn-sm">立即巡检采集</button>
+        </div>
+      </div>
+
+      <div class="kpi-strip" id="scheduleKpiStrip"></div>
+      <div id="governanceAuditCard" class="surface-card governance-audit-card"></div>
+
+      <div class="surface-card table-card">
+        <div class="section-head compact">
+          <div>
+            <h3 class="sub-title">已登记公开数据源</h3>
+            <p class="muted-small">遇反爬或验证码严格遵守合规边界并记为受阻，自动保留最后一次成功快照。</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="sourcesTable">
+            <thead>
+              <tr>
+                <th>数据源</th>
+                <th>通道</th>
+                <th>城市</th>
+                <th>状态</th>
+                <th>最近尝试 / 成功</th>
+                <th>识别规模 / 校验摘要</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="surface-card table-card">
+        <div class="section-head compact">
+          <h3 class="sub-title">近期巡检与校验流水</h3>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="logsTable">
+            <thead>
+              <tr>
+                <th>执行时间</th>
+                <th>任务名称</th>
+                <th>通道</th>
+                <th>结果</th>
+                <th>新增 / 更新</th>
+                <th>核验详情</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: 定制报告（V5.9.0 登录专属工坊） ==================== -->
+    <section id="panel-report" class="tab-panel" aria-label="相亲报告定制工坊">
+      <!-- 未登录访客引导门控态 -->
+      <div id="reportGuestGate" class="cr-guest-gate">
+        <div class="cr-guest-hero surface-card">
+          <div class="cr-guest-copy">
+            <span class="cr-eyebrow">登录专属 · 从简账号权益</span>
+            <h2 class="cr-guest-title">登录后解锁「定制相亲报告工坊」</h2>
+            <p class="cr-guest-desc">
+              融合你的本地择偶画像、目标城市市场分位、What-If 条件放宽测算、精选候选推演与同城渠道避坑图谱，一键生成可导出 PDF、可生成 7 天可撤销脱敏只读短链的杂志级个人策略报告。
+            </p>
+            <div class="cr-guest-perks">
+              <div class="cr-perk-item">
+                <strong>0 Token 极速定制 · 登录即享</strong>
+                <span>结构化精算报告与按账号隔离的本地历史档案库永久免费。</span>
+              </div>
+              <div class="cr-perk-item">
+                <strong>AI 深度精编 · 本人额度透明计费</strong>
+                <span>深度槽生成个性化策略与定制破冰句，实时展示模型与 Token 用量。</span>
+              </div>
+              <div class="cr-perk-item">
+                <strong>7 天可撤销脱敏分享</strong>
+                <span>自动掩码手机号/微信号并屏蔽商业争议外链，亲友共读零隐私顾虑。</span>
+              </div>
+            </div>
+            <div class="cr-guest-cta-row">
+              <button type="button" id="reportGuestLoginBtn" class="btn btn-primary cr-guest-login-btn">
+                登录从简账号 · 解锁定制报告
+              </button>
+              <button type="button" id="reportGuestOpenAiModalBtn" class="btn btn-outline btn-sm">
+                查看账号授权与计费说明
+              </button>
+            </div>
+          </div>
+
+          <aside id="reportGuestPreviewCard" class="cr-guest-preview-card" aria-label="当前画像实时样本预览">
+            <div class="cr-preview-card-head">
+              <span class="cr-preview-pill">实时样本预览</span>
+              <span id="reportGuestCityBadge" class="cr-preview-city tabular">杭州</span>
+            </div>
+            <div id="reportGuestStatsSummary" class="cr-guest-stats-grid tabular"></div>
+            <div class="cr-guest-tpl-head">登录后即可启用 5 套专业报告模板</div>
+            <div id="reportGuestTplList" class="cr-guest-tpl-list"></div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- 已登录专属双栏定制工作台 -->
+      <div id="reportStudioWorkspace" class="cr-studio-workspace hidden">
+        <!-- 顶部紧凑身份与档案状态栏 -->
+        <div id="reportIdentityBar" class="cr-identity-bar surface-card">
+          <div class="cr-id-left">
+            <span class="cr-id-dot" aria-hidden="true"></span>
+            <span class="cr-id-label">已登录：<strong id="reportUserDisplayName">从简账号</strong></span>
+            <span class="cr-id-sep" aria-hidden="true">·</span>
+            <span id="reportVaultCountMeta" class="cr-id-meta tabular">历史档案 0 份</span>
+            <span class="cr-id-badge hide-xs">账号隔离存档</span>
+          </div>
+          <div class="cr-id-actions">
+            <button type="button" id="reportToggleArchiveBtn" class="btn btn-outline btn-xs">
+              历史档案 (<span id="reportArchiveBtnCnt" class="tabular">0</span>)
+            </button>
+            <button type="button" id="reportOpenModelBtn" class="btn btn-outline btn-xs">
+              管理模型
+            </button>
+            <button type="button" id="reportLogoutBtn" class="btn btn-ghost btn-xs">
+              退出登录
+            </button>
+          </div>
+        </div>
+
+        <!-- 账号隔离历史档案库抽屉条 -->
+        <div id="reportArchivePanel" class="cr-archive-panel surface-card hidden" aria-label="我的历史定制报告档案库">
+          <div class="cr-archive-head">
+            <div>
+              <strong>我的专属报告档案库</strong>
+              <span class="muted-small">按当前从简账号独立存储（最多保留 20 份），支持随时回看、删除或撤销脱敏分享链接。</span>
+            </div>
+            <button type="button" id="reportCloseArchiveBtn" class="btn btn-ghost btn-xs">收起</button>
+          </div>
+          <div id="reportArchiveList" class="cr-archive-list"></div>
+        </div>
+
+        <!-- 双栏工坊主体：左配置 360px / 右杂志级预览 -->
+        <div class="cr-studio-grid">
+          <!-- 左栏：模板与参数配置 -->
+          <aside class="cr-config-panel surface-card" id="reportConfigPanel" aria-label="报告定制参数配置">
+            <div id="reportConfigCollapseBar" class="cr-config-collapse-bar hidden">
+              <span id="reportConfigCollapsedSummary" class="cr-collapsed-text">编辑报告参数</span>
+              <button type="button" id="toggleReportConfigBtn" class="btn btn-outline btn-xs" aria-expanded="false">展开</button>
+            </div>
+            <div id="reportConfigBody" class="cr-config-body">
+              <div class="cr-cfg-head">
+                <div class="cr-cfg-head-row">
+                  <h3>定制你的相亲策略报告</h3>
+                  <button type="button" id="collapseReportConfigMobileBtn" class="btn btn-ghost btn-xs cr-mobile-only-fold">收起参数</button>
+                </div>
+                <p class="muted-small">选择模板与候选样本，支持 0 Token 极速版与 AI 深度精编版自由切换。</p>
+              </div>
+
+              <div class="cr-cfg-block">
+                <div class="cr-cfg-lbl">1. 选择报告模板（5 套）</div>
+                <div id="reportTemplateList" class="cr-template-list" role="radiogroup" aria-label="定制报告模板"></div>
+              </div>
+
+              <div class="cr-cfg-block cr-cfg-two-col">
+                <label class="cr-field">
+                  <span class="cr-cfg-lbl">2. 报告标题</span>
+                  <input type="text" id="reportTitleInput" maxlength="80" placeholder="如：杭州 · 全方位脱单策略全书" autocomplete="off" />
+                </label>
+                <label class="cr-field">
+                  <span class="cr-cfg-lbl">目标城市</span>
+                  <input type="text" id="reportCityInput" list="reportCityDatalist" maxlength="24" placeholder="如：杭州 / 武汉" autocomplete="off" />
+                  <datalist id="reportCityDatalist"></datalist>
+                </label>
+              </div>
+
+              <div class="cr-cfg-block">
+                <div class="cr-cfg-lbl-row">
+                  <span class="cr-cfg-lbl">3. 候选样本来源</span>
+                  <label class="cr-topn-inline">
+                    <span>纳入</span>
+                    <select id="reportTopNSelect" aria-label="纳入分析人数">
+                      <option value="5">Top 5</option>
+                      <option value="8" selected>Top 8</option>
+                      <option value="12">Top 12</option>
+                    </select>
+                  </label>
+                </div>
+                <div id="reportSourceChecks" class="cr-source-checks"></div>
+              </div>
+
+              <details id="reportSectionsDetails" class="cr-advanced-details">
+                <summary class="cr-advanced-summary">
+                  <span>4. 报告包含章节</span>
+                  <span id="reportSectionsSummaryCount" class="muted-small tabular" style="white-space:nowrap;">已选 6/6 项 · 随模板联动</span>
+                </summary>
+                <div class="cr-advanced-body">
+                  <div id="reportSectionToggles" class="cr-section-toggles"></div>
+                </div>
+              </details>
+
+              <details id="reportAdvancedDetails" class="cr-advanced-details">
+                <summary class="cr-advanced-summary">
+                  <span>语气与核心诉求定制</span>
+                  <span class="muted-small" style="white-space:nowrap;">可选 · 自动脱敏</span>
+                </summary>
+                <div class="cr-advanced-body">
+                  <div class="cr-field">
+                    <span class="cr-cfg-sub-lbl">表达语气</span>
+                    <div id="reportToneRadios" class="cr-tone-pills" role="radiogroup" aria-label="报告表达语气"></div>
+                  </div>
+                  <label class="cr-field">
+                    <span class="cr-cfg-sub-lbl">个人核心诉求与顾虑补充（自动脱敏手机号/微信号）</span>
+                    <textarea id="reportUserNotesInput" rows="3" maxlength="500" placeholder="例如：希望 1 年内稳定结婚、比较看重情绪稳定与不抽烟、担心异地或加班太多难见面…"></textarea>
+                  </label>
+                </div>
+              </details>
+
+              <button type="button" id="reportCurrentDeepModelBtn" class="cr-deep-model-bar" title="点击打开深度槽切换模型">
+                <span class="cr-deep-model-dot" aria-hidden="true"></span>
+                <span id="reportCurrentDeepModelText" class="cr-deep-model-text">当前深度模型：平台自动调度（点击切换）</span>
+              </button>
+
+              <div class="cr-gen-actions">
+                <button type="button" id="reportGenAiBtn" class="btn btn-primary cr-gen-ai-btn">
+                  <span>✨ AI 深度定制生成</span>
+                  <span id="reportAiCostBadge" class="cr-cost-chip tabular">深度槽</span>
+                </button>
+                <button type="button" id="reportGenLocalBtn" class="btn btn-outline cr-gen-local-btn">
+                  ⚡ 0 Token 极速定制（登录免费秒出）
+                </button>
+              </div>
+              <div id="reportGenStatusBar" class="cr-gen-status hidden" role="status" aria-live="polite"></div>
+            </div>
+          </aside>
+
+          <!-- 右栏：杂志级报告阅读器与导出/分享工具条 -->
+          <div class="cr-preview-panel surface-card">
+            <div id="reportActionToolbar" class="cr-action-toolbar hidden">
+              <div class="cr-toolbar-left">
+                <button type="button" id="reportUpgradeToAiBtn" class="btn btn-primary btn-xs hidden">
+                  ✨ 升级为 AI 深度精编版
+                </button>
+                <span id="reportCurrentSavedHint" class="cr-saved-hint tabular">已自动归档至本账号</span>
+              </div>
+              <div class="cr-toolbar-right">
+                <button type="button" id="reportExportHtmlBtn" class="btn btn-outline btn-xs">导出精美 HTML</button>
+                <button type="button" id="reportPrintPdfBtn" class="btn btn-outline btn-xs">打印 / 存 PDF</button>
+                <button type="button" id="reportExportMdBtn" class="btn btn-ghost btn-xs">导出 Markdown</button>
+                <button type="button" id="reportCopyAllBtn" class="btn btn-ghost btn-xs">复制全文</button>
+                <button type="button" id="reportCreateShareBtn" class="btn btn-outline btn-xs cr-share-trigger-btn">生成脱敏分享链接</button>
+              </div>
+            </div>
+
+            <!-- 7 天可撤销脱敏分享管理条 -->
+            <div id="reportShareBar" class="cr-share-bar hidden" role="region" aria-label="脱敏分享链接管理">
+              <div class="cr-share-bar-top">
+                <div class="cr-share-title-wrap">
+                  <span class="cr-share-pill">脱敏只读短链已就绪</span>
+                  <span id="reportShareExpireMeta" class="muted-small tabular">7 天有效 · 已剥离联系方式与争议外链</span>
+                </div>
+                <button type="button" id="reportRevokeShareBtn" class="btn btn-ghost btn-xs cr-revoke-btn">撤销该分享</button>
+              </div>
+              <div class="cr-share-url-row">
+                <input type="text" id="reportShareUrlInput" class="cr-share-url-input tabular" readonly aria-label="脱敏只读分享链接" />
+                <button type="button" id="reportCopyShareBtn" class="btn btn-primary btn-xs">复制链接</button>
+                <button type="button" id="reportOpenSharePreviewBtn" class="btn btn-outline btn-xs">打开只读预览</button>
+              </div>
+            </div>
+
+            <!-- 报告成稿展示画布 -->
+            <div id="reportPreviewCanvas" class="cr-preview-canvas"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>寻缘雷达 MatchRadar</strong>
+        <span>双向匹配与智能找人 · 由 <a href="https://claudeai.chat" target="_blank" rel="noopener noreferrer">从简Clarvy</a> 驱动</span>
+      </div>
+      <div class="footer-note">
+        严守公开合规边界，所有档案均自动脱敏联系方式，个人画像与收藏仅存于本地浏览器。
+        <button type="button" id="openSafetyModalFooterBtn" class="footer-link-btn">反诈核验指南与治理原则</button>
+        <button type="button" id="notrackStatusBadge" class="footer-notrack-badge hidden" aria-hidden="true" title="当前浏览器已通过 ?notrack=1 开启本机免统计，点击立即恢复真实交互统计">本机免统计 · 点击恢复</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== 嘉宾详情右侧滑出抽屉 ==================== -->
+  <div id="candidateDrawerBackdrop" class="drawer-backdrop hidden" aria-hidden="true">
+    <aside id="candidateDrawer" class="drawer-panel" role="dialog" aria-modal="true" aria-label="嘉宾详情">
+      <div class="drawer-header">
+        <div class="drawer-nav-group">
+          <button type="button" id="drawerPrevBtn" class="icon-btn" title="上一位嘉宾" aria-label="上一位嘉宾">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6" /></svg>
+          </button>
+          <button type="button" id="drawerNextBtn" class="icon-btn" title="下一位嘉宾" aria-label="下一位嘉宾">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6" /></svg>
+          </button>
+          <span id="drawerIndexLabel" class="drawer-index tabular"></span>
+        </div>
+        <div class="drawer-head-actions">
+          <button type="button" id="drawerCompareBtn" class="btn btn-outline btn-sm" title="加入多人横向对比决策台（最多 5 位）">对比</button>
+          <button type="button" id="drawerStarBtn" class="btn btn-outline btn-sm">☆ 收藏</button>
+          <button type="button" id="closeCandidateDrawerBtn" class="icon-btn" aria-label="关闭详情">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+          </button>
+        </div>
+      </div>
+      <div id="candidateDrawerBody" class="drawer-body"></div>
+    </aside>
+  </div>
+
+  <!-- ==================== 我的画像设置滑出抽屉 ==================== -->
+  <div id="profileDrawerBackdrop" class="drawer-backdrop hidden" aria-hidden="true">
+    <aside id="profileDrawer" class="drawer-panel drawer-profile" role="dialog" aria-modal="true" aria-labelledby="profileDrawerTitle">
+      <div class="drawer-header">
+        <div>
+          <h2 id="profileDrawerTitle" class="drawer-title">编辑我的画像与择偶偏好</h2>
+          <p class="drawer-sub">仅保存在本地浏览器，保存后立即重算全库双向匹配分</p>
+        </div>
+        <button type="button" id="closeProfileDrawerBtn" class="icon-btn" aria-label="关闭画像设置">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
+      </div>
+      <form id="profileForm" class="drawer-form-wrap">
+        <div class="drawer-body">
+          <div class="form-section">
+            <h3 class="form-section-title">自身条件 <span class="form-section-hint">用于反向核验对方择偶硬门槛</span></h3>
+            <div class="field-grid-2">
               <label>我的性别
                 <select name="my_gender">
                   <option value="M">男</option>
@@ -75,10 +1629,10 @@
               <label>出生年份
                 <input type="number" name="my_birth_year" min="1955" max="2008" required />
               </label>
-              <label>我的身高 (cm)
+              <label>身高 cm
                 <input type="number" name="my_height_cm" min="145" max="210" required />
               </label>
-              <label>我的最高学历
+              <label>最高学历
                 <select name="my_edu_level">
                   <option value="2">大专</option>
                   <option value="3">本科</option>
@@ -88,7 +1642,16 @@
                 </select>
               </label>
               <label>所在城市
-                <input type="text" name="my_city" placeholder="如：杭州 / 上海" />
+                <input type="text" name="my_city" placeholder="杭州 / 北京 / 上海 / 广州 / 深圳 / 成都 / 温州" />
+                <div class="city-quick-row" data-city-target="my_city" aria-label="七城快捷选择所在城市">
+                  <button type="button" class="city-mini-chip" data-city-val="杭州">杭州</button>
+                  <button type="button" class="city-mini-chip" data-city-val="北京">北京</button>
+                  <button type="button" class="city-mini-chip" data-city-val="上海">上海</button>
+                  <button type="button" class="city-mini-chip" data-city-val="广州">广州</button>
+                  <button type="button" class="city-mini-chip" data-city-val="深圳">深圳</button>
+                  <button type="button" class="city-mini-chip" data-city-val="成都">成都</button>
+                  <button type="button" class="city-mini-chip" data-city-val="温州">温州</button>
+                </div>
               </label>
               <label>婚姻状况
                 <select name="my_marital">
@@ -97,27 +1660,27 @@
                   <option value="离异">离异</option>
                 </select>
               </label>
-              <label>名下购房
+              <label>购房情况
                 <select name="my_has_house">
                   <option value="1">已购房</option>
                   <option value="0">暂未购房</option>
                 </select>
               </label>
-              <label>是否体制内/编制
+              <label>职业属性
                 <select name="my_is_tizhi">
-                  <option value="0">企业/自由职业</option>
-                  <option value="1">公务员/事业编/国企/高校</option>
+                  <option value="0">企业 / 自由职业</option>
+                  <option value="1">公务员 / 事业编 / 国企高校</option>
                 </select>
               </label>
-              <label>年收入(万元)
+              <label class="span-2-grid">年收入（万元）
                 <input type="number" step="0.5" name="my_income_wan" min="0" max="500" />
               </label>
             </div>
           </div>
 
-          <div class="profile-col">
-            <h3 class="sec-subtitle">② 我寻找的潜在对象条件（用于计算「正向合意分」）</h3>
-            <div class="field-grid-3">
+          <div class="form-section">
+            <h3 class="form-section-title">理想对象条件 <span class="form-section-hint">用于计算正向合意分</span></h3>
+            <div class="field-grid-2">
               <label>寻找性别
                 <select name="target_gender">
                   <option value="F">女嘉宾</option>
@@ -125,19 +1688,7 @@
                   <option value="">不限</option>
                 </select>
               </label>
-              <label>期望最小年龄
-                <input type="number" name="pref_age_min" min="18" max="70" />
-              </label>
-              <label>期望最大年龄
-                <input type="number" name="pref_age_max" min="18" max="75" />
-              </label>
-              <label>期望最低身高(cm)
-                <input type="number" name="pref_height_min" min="140" max="205" />
-              </label>
-              <label>期望最高身高(cm)
-                <input type="number" name="pref_height_max" min="145" max="215" />
-              </label>
-              <label>期望最低学历
+              <label>最低学历
                 <select name="pref_edu_min">
                   <option value="0">不限学历</option>
                   <option value="2">大专及以上</option>
@@ -145,8 +1696,30 @@
                   <option value="4">硕士及以上</option>
                 </select>
               </label>
-              <label>意向城市(留空不限)
-                <input type="text" name="pref_city" placeholder="留空看全国，或填如：杭州" />
+              <label>最小年龄
+                <input type="number" name="pref_age_min" min="18" max="70" />
+              </label>
+              <label>最大年龄
+                <input type="number" name="pref_age_max" min="18" max="75" />
+              </label>
+              <label>最低身高 cm
+                <input type="number" name="pref_height_min" min="140" max="205" />
+              </label>
+              <label>最高身高 cm
+                <input type="number" name="pref_height_max" min="145" max="215" />
+              </label>
+              <label>意向城市（留空不限）
+                <input type="text" name="pref_city" placeholder="留空看全国，或点选七城" />
+                <div class="city-quick-row" data-city-target="pref_city" aria-label="七城快捷选择意向城市">
+                  <button type="button" class="city-mini-chip" data-city-val="">不限</button>
+                  <button type="button" class="city-mini-chip" data-city-val="杭州">杭州</button>
+                  <button type="button" class="city-mini-chip" data-city-val="北京">北京</button>
+                  <button type="button" class="city-mini-chip" data-city-val="上海">上海</button>
+                  <button type="button" class="city-mini-chip" data-city-val="广州">广州</button>
+                  <button type="button" class="city-mini-chip" data-city-val="深圳">深圳</button>
+                  <button type="button" class="city-mini-chip" data-city-val="成都">成都</button>
+                  <button type="button" class="city-mini-chip" data-city-val="温州">温州</button>
+                </div>
               </label>
               <label>婚况偏好
                 <select name="pref_only_unmarried">
@@ -154,377 +1727,896 @@
                   <option value="0">婚况不限</option>
                 </select>
               </label>
-              <label>加分偏好词(逗号分隔)
+              <label class="span-2-grid">加分偏好词（逗号分隔）
                 <input type="text" name="pref_keywords" placeholder="温柔,运动,教师,稳定" />
               </label>
             </div>
-            <div class="form-actions-row">
-              <span class="formula-note">双向综合指数 = <strong>0.55 × 正向合意分 + 0.45 × 反向达标分</strong></span>
-              <div style="display:flex;gap:8px;">
-                <button type="button" id="resetProfileBtn" class="btn btn-outline btn-sm">恢复默认画像</button>
-                <button type="submit" class="btn btn-primary">保存画像并重算匹配度</button>
-              </div>
+          </div>
+
+          <div class="formula-card">
+            双向综合指数 = <strong>0.55 × 正向合意分</strong> + <strong>0.45 × 反向达标分</strong>
+          </div>
+        </div>
+
+        <div class="drawer-footer">
+          <button type="button" id="resetProfileBtn" class="btn btn-outline">恢复默认</button>
+          <button type="submit" class="btn btn-primary">保存并重算匹配</button>
+        </div>
+      </form>
+    </aside>
+  </div>
+
+  <!-- ==================== 从简本平台 AI 引擎弹窗 (V5.4 双槽位控本 + 实时价签目录) ==================== -->
+  <div id="aiEngineModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+    <div class="modal-panel ai-modal-panel">
+      <div class="modal-header">
+        <div>
+          <div class="ai-modal-eyebrow">仅支持调用从简本平台模型 · 零外部第三方中转</div>
+          <h2 id="aiModalTitle" class="modal-title">从简本平台 AI 引擎</h2>
+          <p class="modal-sub">浏览、筛选与双向匹配永久免费；AI 解析、匹配诊断与小城精抽按本人从简额度透明计费。</p>
+        </div>
+        <button type="button" id="closeAiModalBtn" class="icon-btn" aria-label="关闭窗口">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- 主卡片：方式一 · 从简账号一键授权（推荐 · 免填 Key） -->
+        <section id="aiSsoHeroCard" class="ai-sso-hero-card" aria-label="方式一：从简账号一键授权">
+          <div class="ai-sso-hero-head">
+            <div class="ai-sso-title-row">
+              <span class="ai-step-badge primary">方式一 · 推荐</span>
+              <h3 class="ai-sso-title">从简账号一键授权（免填 Key）</h3>
             </div>
+            <span id="aiSsoStatePill" class="ai-sso-state-pill">未连接</span>
           </div>
-        </form>
-      </details>
 
-      <div class="card filter-toolbar">
-        <div class="mode-pills" id="modePills" role="group" aria-label="匹配筛选模式">
-          <button type="button" class="pill active" data-mode="compatible">全部性别匹配</button>
-          <button type="button" class="pill" data-mode="mutual_high">双向高匹配 (≥80)</button>
-          <button type="button" class="pill" data-mode="forward_ok">合我心意 (正向≥75)</button>
-          <button type="button" class="pill" data-mode="no_warning">零反向门槛冲突</button>
-          <button type="button" class="pill" data-mode="starred">★ 重点收藏</button>
-          <button type="button" class="pill" data-mode="all_raw">全库浏览(含同性)</button>
-        </div>
-        <div class="filter-inputs">
-          <select id="cityFilterSelect" aria-label="按城市过滤">
-            <option value="">全部城市</option>
-          </select>
-          <select id="followFilterSelect" aria-label="按跟进状态过滤">
-            <option value="">全部跟进状态</option>
-            <option value="new">待筛选</option>
-            <option value="interested">重点关注</option>
-            <option value="contacted">已联系</option>
-            <option value="archived">暂不合适</option>
-          </select>
-          <input type="search" id="keywordSearchInput" placeholder="快捷搜索职业、高校、籍贯、爱好、要求…" />
-          <select id="sortSelect" aria-label="排序方式">
-            <option value="mutual_desc">按双向综合分从高到低</option>
-            <option value="forward_desc">按合我心意分从高到低</option>
-            <option value="reverse_desc">按对方门槛友好度排序</option>
-            <option value="age_asc">按年龄从年轻到成熟</option>
-            <option value="newest">按入库序号最新优先</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="candidateCountBar" class="result-meta-bar"></div>
-      <div id="candidateGrid" class="candidate-grid"></div>
-    </section>
-
-    <!-- ==================== TAB 2: 数据再检索中心 ==================== -->
-    <section id="panel-retrieve" class="tab-panel">
-      <div class="card" style="margin-bottom: 14px;">
-        <div class="card-header-flex">
-          <div>
-            <h2>多维组合「数据再检索」工作台</h2>
-            <p class="section-lead">支持对「全站公共基准库 + 您通过链接/文本补录的数据」做多条件交叉过滤、正反向布尔词检索、URL 检索式分享与表格对比导出（完全免费）。</p>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" id="copyQueryUrlBtn" class="btn btn-outline btn-sm">复制当前检索分享链接</button>
-            <button type="button" id="exportRetrieveCsvBtn" class="btn btn-primary btn-sm">导出再检索结果 CSV</button>
-          </div>
-        </div>
-
-        <form id="retrieveForm" class="retrieve-grid">
-          <label>检索性别
-            <select name="r_gender">
-              <option value="">全部性别</option>
-              <option value="F">仅女嘉宾</option>
-              <option value="M">仅男嘉宾</option>
-            </select>
-          </label>
-          <label>年龄下限 (岁)
-            <input type="number" name="r_age_min" placeholder="如 24" min="18" max="75" />
-          </label>
-          <label>年龄上限 (岁)
-            <input type="number" name="r_age_max" placeholder="如 35" min="18" max="75" />
-          </label>
-          <label>身高下限 (cm)
-            <input type="number" name="r_h_min" placeholder="如 160" min="140" max="210" />
-          </label>
-          <label>身高上限 (cm)
-            <input type="number" name="r_h_max" placeholder="如 188" min="140" max="215" />
-          </label>
-          <label>最低学历要求
-            <select name="r_edu_min">
-              <option value="0">不限学历</option>
-              <option value="2">大专及以上</option>
-              <option value="3">本科及以上</option>
-              <option value="4">硕士/博士专场</option>
-              <option value="5">仅博士</option>
-            </select>
-          </label>
-          <label>城市(多城用逗号或空格分隔)
-            <input type="text" name="r_cities" placeholder="如：杭州 上海 北京" />
-          </label>
-          <label>岗位属性
-            <select name="r_tizhi">
-              <option value="">不限岗位</option>
-              <option value="1">仅体制内/国企/高校/医疗</option>
-              <option value="0">市场化企业/自营</option>
-            </select>
-          </label>
-          <label>购房情况
-            <select name="r_house">
-              <option value="">不限房产</option>
-              <option value="1">明确已购房</option>
-            </select>
-          </label>
-          <label>婚姻状况
-            <select name="r_marital">
-              <option value="">不限婚况</option>
-              <option value="未婚">仅看未婚</option>
-              <option value="离异">离异</option>
-            </select>
-          </label>
-          <label>数据池来源范围
-            <select name="r_pool">
-              <option value="all">全量合并池 (公共库 + 我的补录)</option>
-              <option value="user_only">仅看我补录的数据</option>
-              <option value="public_only">仅看全站公共快照库</option>
-              <option value="shuobo_only">仅看硕士博士俱乐部归档源</option>
-            </select>
-          </label>
-          <label>结果呈现视图
-            <select name="r_view" id="retrieveViewMode">
-              <option value="table">高密度对比表格视图</option>
-              <option value="cards">详细卡片视图</option>
-            </select>
-          </label>
-          <label style="grid-column: span 2;">必须包含关键词 (多词同时满足，搜职业/学校/简介/要求)
-            <input type="text" name="r_inc" placeholder="如：教师 运动（空格分隔表示同时包含）" />
-          </label>
-          <label style="grid-column: span 2;">排除关键词 (出现任一词即剔除)
-            <input type="text" name="r_exc" placeholder="如：抽烟 夜场 异地" />
-          </label>
-          <div style="grid-column: span 2; display:flex; align-items:flex-end; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-            <label class="inline-check" style="margin-bottom:6px;">
-              <input type="checkbox" name="r_zero_warn" />
-              <span>仅保留满足对方硬性择偶门槛（零反向冲突）</span>
-            </label>
-            <div style="display:flex; gap:8px;">
-              <button type="button" id="resetRetrieveBtn" class="btn btn-outline btn-sm">清空再检索条件</button>
-              <button type="submit" class="btn btn-primary btn-sm">执行再检索</button>
-            </div>
-          </div>
-        </form>
-      </div>
-
-      <div id="retrieveSummaryStrip" class="kpi-strip"></div>
-      <div id="retrieveResultContainer"></div>
-    </section>
-
-    <!-- ==================== TAB 3: 链接补录与 AI 模型提取 ==================== -->
-    <section id="panel-supplement" class="tab-panel">
-      <div class="card fee-banner-card">
-        <div class="fee-banner-title">💡 免费公益平台定位与透明计费说明（从简Clarvy · claudeai.chat）</div>
-        <p class="fee-banner-text">
-          1. <strong>平台功能完全免费</strong>：本站提供的公开相亲数据浏览、多维数据再检索、统计图表、双向匹配度计算，以及浏览器端规则解析补录<strong>永久免费开放</strong>，不收会员费、不收红娘中介费、不设付费解锁墙。<br />
-          2. <strong>仅模型调用按实际 Token 收费</strong>：当您面对跨域防爬的微信公众号链接、复杂非结构化推文或长篇图文，选择调用本平台（<a href="https://claudeai.chat" target="_blank" rel="noopener noreferrer">claudeai.chat</a>）AI 大模型辅助读取链接并做结构化提取时，仅收取您在平台调用模型实际消耗的 <strong>Token 费用</strong>，无任何额外加成。
-        </p>
-      </div>
-
-      <div class="import-layout" style="margin-top: 14px;">
-        <!-- 左栏：通过给链接补录数据 -->
-        <div class="stack-col">
-          <div class="card">
-            <h2>方式一：通过「提供链接」补录相亲数据</h2>
-            <p class="section-lead">
-              支持输入微信公众号推文链接（<code>mp.weixin.qq.com/s/...</code>）、搜狐号、网易号、知乎、地方红娘专栏等公开相亲信息 URL（可一次输入多条，每行一条）。
+          <!-- 未登录态 -->
+          <div id="aiSsoLoggedOutBox" class="ai-sso-body">
+            <p class="ai-sso-desc">
+              无需申请 API Key、无需填写接口地址。点一下登录从简账号即可直接调用本平台大模型，消耗本人从简额度，站内零加价。
             </p>
-            <form id="linkSupplementForm" class="stack-form">
-              <label>相亲信息网页链接（每行一条 URL）
-                <textarea name="urls" id="suppUrlsInput" rows="4" placeholder="https://mp.weixin.qq.com/s/...&#10;https://www.sohu.com/a/..." required></textarea>
+            <div class="ai-sso-cta-row">
+              <button type="button" id="aiSsoLoginBtn" class="btn btn-primary ai-sso-primary-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3l1.9 5.8L20 10.7l-5.2 3.4L16.7 20 12 16.4 7.3 20l1.9-5.9L4 10.7l6.1-1.9L12 3z" />
+                </svg>
+                <span>一键授权本平台 AI</span>
+              </button>
+              <a href="https://claudeai.chat" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" id="goRegisterClarvyBtn">还没有从简账号？免费注册 ↗</a>
+            </div>
+            <div class="ai-sso-pref-row">
+              <div class="ai-route-summary">
+                <span class="ai-route-pill">平台自动调度（推荐）</span>
+                <span class="ai-route-hint">自动匹配当前账号最优可用模型，免手动选型</span>
+              </div>
+              <label class="check-label ai-sso-remember-lbl">
+                <input type="checkbox" id="aiSsoRememberChk" />
+                <span>本机记住授权</span>
               </label>
-              <div class="field-grid-2">
-                <label>默认所属城市（选填）
-                  <input type="text" name="city_hint" id="suppUrlCityInput" placeholder="如：北京 / 深圳" />
-                </label>
-                <label>来源备注名称（选填）
-                  <input type="text" name="title_hint" id="suppUrlTitleInput" placeholder="如：硕博联谊最新期" />
-                </label>
-              </div>
-              <div class="btn-group-wrap">
-                <button type="submit" id="directFetchUrlBtn" class="btn btn-primary">
-                  ① 尝试在线直连抓取补录 (免 Token)
-                </button>
-                <button type="button" id="genClarvyPromptBtn" class="btn btn-accent-outline">
-                  ② 生成本平台模型提取指令 (按模型 Token 计费)
-                </button>
-                <button type="button" id="submitGithubIssueBtn" class="btn btn-outline btn-sm">
-                  ③ 提交链接至 GitHub 公共库共建 Issue
-                </button>
-              </div>
-            </form>
+            </div>
+          </div>
 
-            <div id="clarvyPromptBox" class="prompt-helper-box hidden">
-              <div class="card-header-flex" style="margin-bottom:6px;">
-                <strong>已为您生成「从简Clarvy」AI 模型结构化提取指令：</strong>
-                <div style="display:flex;gap:6px;">
-                  <button type="button" id="copyPromptAgainBtn" class="btn btn-outline btn-sm">复制指令</button>
-                  <a href="https://claudeai.chat" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">前往 claudeai.chat 调用模型 ↗</a>
+          <!-- 已登录态 -->
+          <div id="aiSsoLoggedInBox" class="ai-sso-body hidden">
+            <div class="ai-sso-account-bar">
+              <div class="ai-sso-account-info">
+                <span class="ai-connected-dot" aria-hidden="true"></span>
+                <div>
+                  <div class="ai-sso-account-name">
+                    已连接从简账号：<strong id="aiSsoUserName">从简用户</strong>
+                    <span id="aiSsoUserIdBadge" class="ai-sso-id-badge tabular hidden"></span>
+                  </div>
+                  <div class="muted-small">站内自然语言解析、匹配破冰、小城精抽与 200→15 短名单报告均可直接调用本平台 AI。</div>
                 </div>
               </div>
-              <p class="muted-small">操作只需两步：① 点击前往 <code>claudeai.chat</code> 粘贴下方指令发送（仅消耗该次对话模型 Token）；② 将模型返回的 <code>```json ... ```</code> 结果粘贴到右侧「粘贴文本或模型 JSON 补录框」，点击入库即可立即参与全站再检索与匹配！</p>
-              <textarea id="clarvyPromptOutput" rows="6" readonly></textarea>
             </div>
-          </div>
-
-          <div class="card notice-card">
-            <div class="card-header-flex">
-              <div>
-                <h3>我的补录数据包管理</h3>
-                <p class="section-lead" style="margin-bottom:0;">当前浏览器已补录 <strong id="userSupCountLabel">0</strong> 位嘉宾，已自动合并进「智能双向匹配」「数据再检索」与「统计看板」。</p>
+            <div class="ai-sso-connected-controls">
+              <div class="ai-route-summary">
+                <span id="aiSsoRouteBadge" class="ai-route-pill connected">平台自动调度</span>
+                <span id="aiSsoLastModelBadge" class="ai-last-model-badge hidden"></span>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" id="exportUserSupJsonBtn" class="btn btn-outline btn-sm">导出补录包 (.json)</button>
-                <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer;">
-                  导入补录包 (.json)
-                  <input type="file" id="importUserSupFile" accept=".json,application/json" style="display:none;" />
-                </label>
-                <button type="button" id="clearUserSupBtn" class="btn btn-outline btn-sm" style="color:var(--accent);">清空本地补录</button>
+              <div class="btn-row">
+                <button type="button" id="aiSsoManageProfileBtn" class="btn btn-outline btn-sm">管理昵称与个人中心</button>
+                <button type="button" id="aiSsoTestBtn" class="btn btn-outline btn-sm">测试 AI 连通性</button>
+                <button type="button" id="aiSsoLogoutBtn" class="btn btn-ghost btn-sm">退出授权</button>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- 右栏：粘贴原文或模型输出 JSON 即时补录 -->
-        <div class="card">
-          <h2>方式二：粘贴公众号原文 / 模型提取 JSON 即时补录 (0 Token)</h2>
-          <p class="section-lead">
-            既可直接粘贴<strong>从简Clarvy 模型提取出的 JSON 数组</strong>，也可直接粘贴<strong>微信公众号合集正文（支持方糖·硕士博士俱乐部、搜狐/网易卡片、微信群接龙）</strong>。纯浏览器本地拆解并自动掩码脱敏手机号/微信号/身份证号，立即生效！
+          <div id="aiSsoStatusMsg" class="ai-sso-feedback hidden" role="status" aria-live="polite"></div>
+        </section>
+
+        <!-- 公共模型选型与双槽位控本区（V5.4：SSO 一键授权与 API Key 共享可见） -->
+        <section id="aiDualSlotCard" class="ai-dual-slot-card" aria-label="双槽位控本选型与实时价签目录">
+          <div class="ai-dual-slot-head">
+            <div class="ai-dual-slot-title-wrap">
+              <span class="ai-step-badge subtle">SSO &amp; Key 通用</span>
+              <h3 class="ai-dual-slot-title">双槽位控本选型 &amp; 实时价签目录</h3>
+            </div>
+            <div class="ai-catalog-actions">
+              <span id="aiCatalogStatusBadge" class="ai-catalog-status-badge tabular">目录加载中…</span>
+              <button type="button" id="aiCatalogRefreshBtn" class="btn btn-outline btn-xs">刷新实时目录</button>
+            </div>
+          </div>
+
+          <p class="ai-dual-slot-sub">
+            按任务分层控本：日常搜索与精抽走<strong>轻量槽</strong>（省钱），关键诊断与短名单报告走<strong>深度槽</strong>（可随时切旗舰）。留空即由平台自动调度；目录默认同步本平台主站（<code>claudeai.chat</code>），主站网页专属的 Box Web 模式不开放外站调用。
           </p>
-          <form id="pasteImportForm" class="stack-form">
-            <div class="field-grid-3">
-              <label>来源标题/批次说明
-                <input type="text" name="source_title" placeholder="如：方糖硕博联谊 / 模型补录" required />
+
+          <!-- 别名漂移回落提示栏 -->
+          <div id="aiFallbackNoticeBar" class="ai-fallback-notice hidden" role="status" aria-live="polite"></div>
+
+          <!-- 双槽位配置卡片 -->
+          <div class="ai-slots-grid">
+            <div class="ai-slot-box active" id="aiFastSlotCard" data-slot-target="fast">
+              <div class="ai-slot-head">
+                <div class="ai-slot-name-row">
+                  <span class="ai-slot-dot fast" aria-hidden="true"></span>
+                  <strong>轻量 / 抽取槽</strong>
+                  <span class="ai-slot-code">fast</span>
+                </div>
+                <span id="aiFastCostPill" class="ai-tier-pill auto tabular">自动调度</span>
+              </div>
+              <div class="ai-slot-usage">用于：自然语言找人、链接/原文精抽、小城长帖精抽</div>
+              <div class="ai-slot-input-row">
+                <input
+                  type="text"
+                  id="aiFastModelInput"
+                  list="aiCatalogModelList"
+                  placeholder="留空 · 平台自动调度（默认）"
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-label="轻量抽取槽模型 ID"
+                />
+                <button type="button" id="aiFastAutoBtn" class="btn btn-ghost btn-xs" title="恢复轻量槽为平台自动调度">自动</button>
+              </div>
+            </div>
+
+            <div class="ai-slot-box" id="aiDeepSlotCard" data-slot-target="deep">
+              <div class="ai-slot-head">
+                <div class="ai-slot-name-row">
+                  <span class="ai-slot-dot deep" aria-hidden="true"></span>
+                  <strong>深度 / 决策槽</strong>
+                  <span class="ai-slot-code">deep</span>
+                </div>
+                <span id="aiDeepCostPill" class="ai-tier-pill auto tabular">自动调度</span>
+              </div>
+              <div class="ai-slot-usage">用于：单人匹配诊断破冰、200→15 短名单深度报告</div>
+              <div class="ai-slot-input-row">
+                <input
+                  type="text"
+                  id="aiDeepModelInput"
+                  list="aiCatalogModelList"
+                  placeholder="留空 · 平台自动调度（默认）"
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-label="深度决策槽模型 ID"
+                />
+                <button type="button" id="aiDeepAutoBtn" class="btn btn-ghost btn-xs" title="恢复深度槽为平台自动调度">自动</button>
+              </div>
+            </div>
+          </div>
+
+          <datalist id="aiCatalogModelList"></datalist>
+
+          <!-- 严格锁模开关 -->
+          <div class="ai-strict-lock-row">
+            <label class="check-label ai-strict-lock-label" for="aiStrictModelLockToggle">
+              <input type="checkbox" id="aiStrictModelLockToggle" checked />
+              <span>严格使用所选模型，不可用时报错不静默替身（推荐）</span>
+            </label>
+            <span id="aiStrictLockHint" class="ai-strict-lock-hint">已严格锁模</span>
+          </div>
+
+          <!-- 近期实测命中快捷胶囊 -->
+          <div id="aiRecentVerifiedWrap" class="ai-recent-verified-wrap hidden">
+            <span class="ai-recent-lbl">近期实测命中：</span>
+            <div id="aiRecentVerifiedChips" class="ai-recent-chips"></div>
+          </div>
+
+          <!-- 实时三档价签目录（默认折叠，避免压垮弹窗首屏） -->
+          <details id="aiCatalogDetails" class="ai-catalog-details">
+            <summary class="ai-catalog-fold-summary">
+              <span class="ai-catalog-fold-title">展开实时价签目录选型</span>
+              <span id="aiCatalogFoldSummary" class="ai-catalog-fold-meta tabular">轻量：平台自动调度 · 深度：平台自动调度</span>
+            </summary>
+            <div id="aiCatalogWrap" class="ai-catalog-wrap">
+              <div class="ai-catalog-toolbar">
+                <div class="ai-catalog-tier-tabs" id="aiCatalogTierTabs" role="tablist" aria-label="按价格分档筛选模型">
+                  <button type="button" class="ai-cat-tab active" data-catalog-tier="all" role="tab" aria-selected="true">全部 <span id="aiCatCntAll" class="tabular">0</span></button>
+                  <button type="button" class="ai-cat-tab economy" data-catalog-tier="economy" role="tab" aria-selected="false">省钱 ≤0.5x <span id="aiCatCntEco" class="tabular">0</span></button>
+                  <button type="button" class="ai-cat-tab balanced" data-catalog-tier="balanced" role="tab" aria-selected="false">均衡 0.6~2x <span id="aiCatCntBal" class="tabular">0</span></button>
+                  <button type="button" class="ai-cat-tab flagship" data-catalog-tier="flagship" role="tab" aria-selected="false">旗舰 &gt;2x <span id="aiCatCntFlag" class="tabular">0</span></button>
+                </div>
+                <span id="aiActiveSlotHint" class="ai-active-slot-hint">点选模型将填入：<strong>轻量 / 抽取槽</strong></span>
+              </div>
+              <div id="aiCatalogChipsGrid" class="ai-catalog-chips-grid">
+                <div class="ai-catalog-empty">正在实时拉取从简平台模型价格目录…</div>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- 折叠区 1（默认收起）：方式二 · 高级选项 · 使用从简 API Key (oc-cc.) -->
+        <details id="aiKeyAdvancedDetails" class="ai-accordion">
+          <summary class="ai-accordion-summary">
+            <div class="ai-accordion-title-wrap">
+              <span class="ai-step-badge subtle">方式二 · 高级</span>
+              <span class="ai-accordion-title">使用从简 API Key（<code>oc-cc.</code>）</span>
+            </div>
+            <span id="aiKeyAccordionTag" class="ai-accordion-tag">未配置</span>
+          </summary>
+          <form class="ai-accordion-body" onsubmit="return false;">
+            <div class="ai-key-steps">
+              <span><strong>①</strong> 登录从简平台</span>
+              <span aria-hidden="true">→</span>
+              <span><strong>②</strong> 控制台新建 <code>oc-cc.</code> API Key</span>
+              <span aria-hidden="true">→</span>
+              <span><strong>③</strong> 粘贴到下方保存（上方双槽位模型通用生效）</span>
+            </div>
+            <div class="field-grid-2">
+              <label>从简 API Key
+                <input type="password" id="aiApiKeyInput" placeholder="oc-cc.xxxxxxxx..." autocomplete="new-password" />
               </label>
-              <label>来源渠道归类
-                <select name="source_platform">
-                  <option value="从简Clarvy模型提取补录">从简Clarvy模型提取补录</option>
-                  <option value="微信公众号粘贴补录">微信公众号粘贴补录</option>
-                  <option value="微信相亲群接龙">微信相亲群接龙</option>
-                  <option value="公开链接手动补录">公开链接手动补录</option>
+              <label>从简官方线路（仅限本平台）
+                <select id="aiBaseUrlInput" aria-label="选择从简官方线路">
+                  <option value="https://claudeai.chat/api/anthropic">本平台主站（claudeai.chat）</option>
                 </select>
               </label>
-              <label>默认城市（可选）
-                <input type="text" name="city_hint" placeholder="如：上海" />
-              </label>
             </div>
-            <label>对应原帖链接（选填，保留溯源）
-              <input type="url" name="source_url" placeholder="https://mp.weixin.qq.com/s/..." />
-            </label>
-            <label>粘贴嘉宾正文 或 模型返回的 JSON 代码块
-              <textarea name="raw_text" id="pasteRawTextarea" rows="11" placeholder="可直接粘贴：&#10;• 从简Clarvy 模型输出的 ```json [ ... ] ```&#10;• 方糖·硕士博士俱乐部格式（序号 + 昵称 + 学校 + 专业 + 关于我 + 希望你）&#10;• 01号女嘉宾 / ①号男嘉宾 / Love.01 等多行卡片" required></textarea>
-            </label>
-            <div class="form-actions-row">
-              <button type="button" id="fillDemoTextBtn" class="btn btn-outline btn-sm">填入「方糖·硕士博士俱乐部」格式测试样例</button>
-              <button type="submit" class="btn btn-primary">解析脱敏并立即并入检索库</button>
+            <div class="ai-key-persist-row" style="margin-top:10px;">
+              <label class="check-label">
+                <input type="checkbox" id="aiRememberKeyChk" />
+                <span>在当前浏览器持久化保存密钥</span>
+              </label>
+              <span class="muted-small">模型选型请直接使用上方「双槽位控本选型」公共区</span>
+            </div>
+            <div id="aiDynamicModelsBar" class="ai-dynamic-models-bar hidden">
+              <span id="aiDynamicModelsCount" class="ai-dynamic-models-count"></span>
+              <select id="aiDynamicModelPicker" aria-label="从动态拉取的可用模型列表中快捷填入当前槽位">
+                <option value="">留空 · 平台自动调度</option>
+              </select>
+            </div>
+            <div class="form-footer-row" style="margin-top:12px;">
+              <span id="aiCfgStatusMsg" class="muted-small">密钥仅存本地浏览器，仅允许请求从简官方线路。</span>
+              <div class="btn-row">
+                <button type="button" id="clearAiKeyBtn" class="btn btn-ghost btn-sm">清除</button>
+                <button type="button" id="testAiKeyBtn" class="btn btn-outline btn-sm">检测连通性</button>
+                <button type="button" id="saveAiCfgBtn" class="btn btn-primary btn-sm">保存配置</button>
+              </div>
             </div>
           </form>
-        </div>
-      </div>
-    </section>
+        </details>
 
-    <!-- ==================== TAB 4: 市场统计看板 ==================== -->
-    <section id="panel-stats" class="tab-panel">
-      <div class="kpi-strip" id="statsKpiStrip"></div>
-      <div class="charts-grid">
-        <article class="card chart-card">
-          <div class="chart-head">
-            <h3>出生年代与男女样本结构</h3>
-            <span class="chart-sub">合并公共快照与用户补录样本（单位：人）</span>
+        <!-- 折叠区 2（默认收起，仅触发协同兜底时自动展开）：方式三 · 免登录兜底 · 本平台网页对话协同 -->
+        <details id="aiCopilotDetails" class="ai-accordion soft">
+          <summary class="ai-accordion-summary">
+            <div class="ai-accordion-title-wrap">
+              <span class="ai-step-badge subtle">方式三 · 兜底</span>
+              <span class="ai-accordion-title">免登录 · 本平台网页对话协同</span>
+            </div>
+            <span class="ai-accordion-tag">复制指令 → 对话 → 回填 JSON</span>
+          </summary>
+          <div id="aiCopilotSection" class="ai-accordion-body">
+            <div class="section-head compact">
+              <p id="aiCopilotReasonText" class="muted-small" style="margin:0;">未授权登录时，可复制结构化指令前往从简对话页发送，再将返回的 JSON 粘贴回来一键执行。</p>
+              <div class="btn-row">
+                <button type="button" id="aiCopyPromptBtn" class="btn btn-outline btn-sm">复制指令</button>
+                <a href="https://claudeai.chat" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">打开本平台对话 ↗</a>
+              </div>
+            </div>
+            <div class="stack-form" style="margin-top:10px;">
+              <label>结构化操作指令
+                <textarea id="aiCopilotPromptText" rows="4" placeholder="在页面点击任意 AI 操作按钮后自动生成…"></textarea>
+              </label>
+              <label>粘贴模型返回的 JSON 回复
+                <textarea id="aiCopilotReplyInput" rows="4" placeholder="粘贴包含 ```json ... ``` 的模型回复内容…"></textarea>
+              </label>
+              <div class="form-footer-row">
+                <span class="muted-small">支持 <code>apply_search</code>、<code>match_advice</code>、<code>shortlist_report</code> 与候选人数组导入</span>
+                <button type="button" id="aiApplyReplyBtn" class="btn btn-primary btn-sm">解析并执行</button>
+              </div>
+            </div>
           </div>
-          <div id="chartAgeCohort" class="svg-stage"></div>
-        </article>
+        </details>
 
-        <article class="card chart-card">
-          <div class="chart-head">
-            <h3>身高分布 vs 女嘉宾最低身高门槛对照</h3>
-            <span class="chart-sub">直观对比男嘉宾实际身高分布与女嘉宾择偶最低身高要求</span>
-          </div>
-          <div id="chartHeightMismatch" class="svg-stage"></div>
-        </article>
-
-        <article class="card chart-card">
-          <div class="chart-head">
-            <h3>学历层次结构分布</h3>
-            <span class="chart-sub">按博士/硕士/本科/大专归一化统计</span>
-          </div>
-          <div id="chartEducation" class="svg-stage"></div>
-        </article>
-
-        <article class="card chart-card">
-          <div class="chart-head">
-            <h3>择偶要求高频关注维度 & 样本城市分布</h3>
-            <span class="chart-sub">自动从嘉宾「择偶要求」原文抽取统计</span>
-          </div>
-          <div id="chartReqAndCity" class="svg-stage"></div>
-        </article>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 5: 定时搜集与合规日志 ==================== -->
-    <section id="panel-schedule" class="tab-panel">
-      <div class="card" style="margin-bottom: 14px;">
-        <div class="card-header-flex">
-          <div>
-            <h2>定时自动更新机制与运行模式说明</h2>
-            <p class="section-lead" id="runtimeModeBanner">
-              正在检测当前运行环境…
-            </p>
-          </div>
-          <div id="localScheduleActions" class="hidden">
-            <button type="button" id="runAllSourcesBtn" class="btn btn-primary btn-sm">本地容器：立即运行一轮采集</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card" style="margin-bottom: 14px;">
-        <h3>已登记的公开数据源状态清单（失败保留最后成功快照，遇反爬/验证码如实标注 blocked）</h3>
-        <div class="table-scroll">
-          <table class="data-table" id="sourcesTable">
-            <thead>
-              <tr>
-                <th>数据源名称</th>
-                <th>通道类型</th>
-                <th>城市</th>
-                <th>状态</th>
-                <th>最近尝试 / 最近成功</th>
-                <th>识别人数 / SHA-256</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>最近自动采集与校验审计流水</h3>
-        <div class="table-scroll">
-          <table class="data-table" id="logsTable">
-            <thead>
-              <tr>
-                <th>执行时间 (UTC+8)</th>
-                <th>任务名称</th>
-                <th>通道</th>
-                <th>结果</th>
-                <th>新增 / 更新</th>
-                <th>核验详情与受阻说明</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>
-        <strong>从简Clarvy · <a href="https://claudeai.chat" target="_blank" rel="noopener noreferrer" style="color:inherit;">claudeai.chat</a></strong>
-        — 一站式 AI 工作台 ｜ 寻缘雷达公开检索与匹配完全免费，仅调用本平台模型按实际消耗 Token 计费
-      </div>
-      <div>
-        合规与隐私声明：严守 robots/反爬边界，不绕过登录墙或验证码，所有入库文本均自动掩码脱敏私人联系方式
+        <!-- 折叠区 3（默认收起）：V5.5 开放域搜索引擎 API（可选 · L2/L3 增召回） -->
+        <details id="aiSearchApiDetails" class="ai-accordion soft">
+          <summary class="ai-accordion-summary">
+            <div class="ai-accordion-title-wrap">
+              <span class="ai-step-badge subtle">可选 · 增召回</span>
+              <span class="ai-accordion-title">开放域搜索引擎 API（可选 · L2/L3 增召回）</span>
+            </div>
+            <span id="aiSearchApiAccordionTag" class="ai-accordion-tag">免费零 Key 模式</span>
+          </summary>
+          <form class="ai-accordion-body" onsubmit="return false;">
+            <div id="aiSearchApiEnvBanner" class="ai-search-api-banner zero-key">
+              免费零 Key 模式（已启用全国多源 + 本地 CMS 自动探测 + 免 Key 检索兜底；可选填 Bocha/Serper/Brave/Tavily Key 进一步提升开放域召回）。
+            </div>
+            <div class="field-grid-2" style="margin-top:10px;">
+              <label>搜索引擎提供商
+                <select id="aiSearchProviderSelect" aria-label="选择开放域搜索引擎提供商">
+                  <option value="bocha">Bocha 博查（中文搜索推荐）</option>
+                  <option value="serper">Serper（Google 搜索）</option>
+                  <option value="brave">Brave Search</option>
+                  <option value="tavily">Tavily AI Search</option>
+                </select>
+              </label>
+              <label>自定义 Search API Key（选填 · 仅存本机）
+                <input type="password" id="aiSearchApiKeyInput" placeholder="留空即走免费零 Key 模式" autocomplete="new-password" />
+              </label>
+            </div>
+            <div class="form-footer-row" style="margin-top:12px;">
+              <span id="aiSearchApiStatusMsg" class="muted-small">仅存于当前浏览器 localStorage，仅在调用小城 L2/L3 开放域检索时按需附带。</span>
+              <div class="btn-row">
+                <button type="button" id="clearSearchApiBtn" class="btn btn-ghost btn-sm">清除 Key</button>
+                <button type="button" id="saveSearchApiBtn" class="btn btn-primary btn-sm">保存 Search API</button>
+              </div>
+            </div>
+          </form>
+        </details>
       </div>
     </div>
-  </footer>
+  </div>
 
-  <script type="module" src="./app.js"></script>
+  <!-- ==================== 反诈安全与交友核验指南弹窗 ==================== -->
+  <div id="safetyGuideModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="safetyModalTitle">
+    <div class="modal-panel safety-modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="safetyModalTitle" class="modal-title">反诈安全提示与交友核验指南</h2>
+          <p class="modal-sub">人物级网络风险评级 · 商业争议站零导流断链保护 · 3 年时效治理</p>
+        </div>
+        <button type="button" id="closeSafetyModalBtn" class="icon-btn" aria-label="关闭反诈核验指南">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="safety-pillar-grid">
+          <div class="safety-pillar-card danger">
+            <div class="safety-pillar-head">
+              <span class="safety-num">01</span>
+              <strong>严防「杀猪盘」与投资理财诈骗</strong>
+            </div>
+            <p>凡是在网聊、交友过程中以任何理由引导下载小众投资/理财/博彩/加密币 App、分享所谓“内幕消息/高收益副业”、或提出借款、代付、转账请求的，<strong>100% 为诈骗</strong>，请立即拉黑并保留证据报警。</p>
+          </div>
+          <div class="safety-pillar-card warn">
+            <div class="safety-pillar-head">
+              <span class="safety-num">02</span>
+              <strong>警惕商业婚恋机构「抛诱饵 / 虚构对象」</strong>
+            </div>
+            <p>部分商业婚恋平台曾涉 3·15 消费争议，常见套路为电话邀约门店、虚构条件优越的对象作诱饵、施压诱导签订数万元高额红娘服务合同。本站已对涉诉争议商业婚恋站<strong>默认屏蔽且彻底阻断外链防引流</strong>，拒绝为其免费曝光导流。</p>
+          </div>
+          <div class="safety-pillar-card ok">
+            <div class="safety-pillar-head">
+              <span class="safety-num">03</span>
+              <strong>3 年时效治理与线下安全底线</strong>
+            </div>
+            <p>本站已自动清理确证超过 3 年的过期旧帖，并在卡片标注发帖日期与平台实名状态。仍建议<strong>首次线下见面选择人多明亮的公共场所</strong>，提前告知亲友行程，并交叉核验对方真实身份、学历、工作单位与婚姻状况。</p>
+          </div>
+        </div>
+
+        <div class="modal-section-box soft">
+          <div class="modal-sec-title">人物级「网络检出风险」与来源分级说明</div>
+          <div class="safety-legend-grid">
+            <div class="safety-legend-item">
+              <span class="risk-badge low"><i class="risk-dot"></i>低风险</span>
+              <span>多来自 T1 本土社区/实名联谊原生源，发布时间较新且无明显高危特征词，仍建议常规核验。</span>
+            </div>
+            <div class="safety-legend-item">
+              <span class="risk-badge medium"><i class="risk-dot"></i>需核实</span>
+              <span>多为 T2 公开专栏整理、未标注实名核验或发布日期缺失/偏早，请重点核实本人发帖与当前单身状态。</span>
+            </div>
+            <div class="safety-legend-item">
+              <span class="risk-badge high"><i class="risk-dot"></i>高风险预警</span>
+              <span>来源属 T3 商业争议婚恋站，或文本检出投资转账/红娘高额推销风险信号；默认隔离且彻底阻断外链。</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-section-box">
+          <div class="modal-sec-title">四步稳妥核验清单</div>
+          <ul class="safety-checklist">
+            <li><strong>核验来源时效：</strong>点开嘉宾详情抽屉，查看「网络风险检出与安全核验」中的发布日期、T1/T2/T3 分级与全部检出依据。</li>
+            <li><strong>核验工作与学历：</strong>通过企业微信/公司域名邮箱、工牌、学信网在线验证码或公开职业信息做合理交叉确认。</li>
+            <li><strong>守住资金红线：</strong>确认真实关系前不发生任何借贷、合伙投资、购买高价课程或代刷单等资金往来。</li>
+            <li><strong>保护隐私边界：</strong>首次线下约会选商业体咖啡馆或餐饮区，不独自前往陌生封闭空间，不随意泄露身份证号与家庭住址。</li>
+          </ul>
+        </div>
+
+        <div class="form-footer-row">
+          <span class="muted-small">如发现异常或疑似诈骗信息，请勿轻信并及时向公安反诈专线 96110 核实举报。</span>
+          <button type="button" id="confirmSafetyModalBtn" class="btn btn-primary btn-sm">我已了解，继续浏览</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== V5.1 全屏沉浸式「200→15 极速筛人工作台」弹窗 ==================== -->
+  <div id="triageWorkbenchModal" class="triage-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="triageModalTitle">
+    <div class="triage-panel">
+      <!-- 顶部工作台标题栏 + 漏斗摘要 + 3视图分段切换 -->
+      <header class="triage-header">
+        <div class="triage-header-left">
+          <div class="triage-title-row">
+            <h2 id="triageModalTitle" class="triage-title">200→15 极速筛人工作台</h2>
+            <span id="triageSourceBadge" class="triage-source-badge tabular">来自双向匹配 · 共 0 人</span>
+          </div>
+          <div id="triageHeaderSummary" class="triage-head-summary tabular">待筛 0 · 已心动 0 · 待定 0 · 眼缘打星 0</div>
+        </div>
+
+        <nav class="triage-seg-tabs" role="tablist" aria-label="极速筛人视图切换">
+          <button type="button" class="triage-seg-btn active" data-triage-view="weights" role="tab" aria-selected="true">
+            权重打分 &amp; 漏斗
+          </button>
+          <button type="button" class="triage-seg-btn" data-triage-view="swipe" role="tab" aria-selected="false">
+            3秒键盘闪筛
+          </button>
+          <button type="button" class="triage-seg-btn" data-triage-view="report" role="tab" aria-selected="false">
+            短名单报告 &amp; 眼缘台
+          </button>
+        </nav>
+
+        <div class="triage-header-right">
+          <button type="button" id="closeTriageModalBtn" class="icon-btn" title="关闭工作台 (Esc)" aria-label="关闭极速筛人工作台">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- 工作台内容区 -->
+      <div class="triage-body">
+        <!-- ===== 视图 1：权重打分 & 漏斗 ===== -->
+        <section id="triageViewWeights" class="triage-pane active" data-triage-pane="weights" aria-label="权重打分与漏斗分析">
+          <div class="triage-weights-layout">
+            <!-- 左栏：权重调控舱 -->
+            <aside class="triage-weight-panel">
+              <div class="tw-card">
+                <div class="tw-sec-head">
+                  <h3>场景一键预设</h3>
+                  <span class="tw-hint">切换即刻重算分差</span>
+                </div>
+                <div id="triagePresetChips" class="tw-preset-chips" role="group" aria-label="权重场景预设"></div>
+                <p id="triagePresetDesc" class="tw-preset-desc">兼顾年龄、身高、学历、同城与反向门槛，适合常规海选。</p>
+              </div>
+
+              <div class="tw-card tw-ideal-card">
+                <div class="tw-ideal-row">
+                  <label class="tw-ideal-label" for="triageIdealAgeInput">
+                    <strong>理想黄金年龄</strong>
+                    <span>越接近此年龄得分越高且连续平滑拉开</span>
+                  </label>
+                  <div class="tw-age-input-wrap">
+                    <input type="number" id="triageIdealAgeInput" min="18" max="60" step="1" value="27" />
+                    <span>岁</span>
+                  </div>
+                </div>
+                <label class="tw-blend-check">
+                  <input type="checkbox" id="triageBlendEyeChk" checked />
+                  <span>融合眼缘星级重排（5★ +10 / 4★ +5.5 / 1★ -12）</span>
+                </label>
+              </div>
+
+              <div class="tw-card tw-sliders-card">
+                <div class="tw-sec-head">
+                  <h3>8 维动态权重滑块</h3>
+                  <span id="triageWeightSumHint" class="tw-hint tabular">自动归一化 100%</span>
+                </div>
+                <div id="triageSlidersContainer" class="tw-sliders-list"></div>
+                <div class="tw-actions-row">
+                  <button type="button" id="triageApplyMainSortBtn" class="btn btn-primary btn-sm">应用到主列表排序</button>
+                  <button type="button" id="triageResetWeightsBtn" class="btn btn-outline btn-sm">恢复默认</button>
+                </div>
+                <div class="tw-sub-actions">
+                  <button type="button" id="triageClearDecisionsBtn" class="btn-link-subtle">清空本池闪筛标记</button>
+                </div>
+              </div>
+            </aside>
+
+            <!-- 右栏：4阶漏斗 + 实时 Top 30 -->
+            <div class="triage-funnel-panel">
+              <div id="triageFunnelGrid" class="triage-funnel-grid tabular" aria-label="筛人漏斗统计"></div>
+
+              <div class="triage-top30-box">
+                <div class="triage-top30-head">
+                  <div>
+                    <h3 class="tw-top30-title">实时加权 Top 30 排行榜</h3>
+                    <p id="triageTop30Sub" class="muted-small tabular">连续小数得分打破同分扎堆，可直接点 ♥ 心动、1–5★ 打星或直达合规原帖</p>
+                  </div>
+                  <button type="button" id="triageStartTop30SwipeBtn" class="btn btn-primary btn-sm">
+                    从 Top 30 启动 3 秒闪筛 →
+                  </button>
+                </div>
+                <div id="triageTop30List" class="triage-top30-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 视图 2：3秒键盘闪筛 ===== -->
+        <section id="triageViewSwipe" class="triage-pane" data-triage-pane="swipe" aria-label="3秒键盘闪筛">
+          <div class="triage-swipe-bar">
+            <div class="triage-swipe-bar-left">
+              <label class="triage-scope-lbl" for="triageSwipeScopeSelect">待筛队列</label>
+              <select id="triageSwipeScopeSelect" class="triage-scope-select" aria-label="闪筛范围">
+                <option value="pending_all">全部待筛</option>
+                <option value="top50">仅看权重 Top 50</option>
+                <option value="top20">仅看权重 Top 20</option>
+                <option value="maybe">仅看已待定</option>
+                <option value="all_ordered">全部按权重浏览</option>
+              </select>
+              <span id="triageSwipeProgressText" class="triage-progress-text tabular">第 0 / 0 位</span>
+            </div>
+
+            <div class="triage-swipe-progress-track" aria-hidden="true">
+              <div id="triageSwipeProgressFill" class="triage-swipe-progress-fill" style="width:0%"></div>
+            </div>
+
+            <div class="triage-swipe-bar-right">
+              <span class="triage-kbd-guide hide-md">←/A 跳过 · ↑/S 待定 · →/D 心动 · 1-5 眼缘 · O 原帖 · Z 撤销</span>
+              <button type="button" id="triageUndoBtn" class="btn btn-outline btn-xs" disabled>↩ 撤销 (Z)</button>
+            </div>
+          </div>
+
+          <div id="triageSwipeStage" class="triage-swipe-stage"></div>
+
+          <div id="triageDecisionDock" class="triage-decision-dock" role="group" aria-label="闪筛快捷决策">
+            <button type="button" id="triageSkipBtn" class="triage-act-btn skip" title="跳过此位 (快捷键 A 或 ←)">
+              <span class="act-ico" aria-hidden="true">←</span>
+              <span class="act-lbl">跳过</span>
+              <kbd>A / ←</kbd>
+            </button>
+            <button type="button" id="triageMaybeBtn" class="triage-act-btn maybe" title="放入待定备选 (快捷键 S 或 ↑)">
+              <span class="act-ico" aria-hidden="true">↑</span>
+              <span class="act-lbl">待定备选</span>
+              <kbd>S / ↑</kbd>
+            </button>
+            <button type="button" id="triageKeepBtn" class="triage-act-btn keep" title="心动入围并自动收藏 (快捷键 D 或 →)">
+              <span class="act-ico" aria-hidden="true">♥</span>
+              <span class="act-lbl">心动入围</span>
+              <kbd>D / →</kbd>
+            </button>
+          </div>
+        </section>
+
+        <!-- ===== 视图 3：短名单报告 & 眼缘台 ===== -->
+        <section id="triageViewReport" class="triage-pane" data-triage-pane="report" aria-label="短名单报告与眼缘核验台">
+          <!-- 区块 A：Top 15 眼缘核验快捷台 -->
+          <div class="triage-report-card">
+            <div class="triage-report-sec-head">
+              <div>
+                <h3 class="tw-top30-title">区块 A · Top 15 眼缘核验快捷台</h3>
+                <p class="muted-small">自动汇聚「已心动 + 权重最高补足至 15 人」精英池。严守合规底线：绝不批量抓私照，仅对 T1/T2 合规源提供直达原帖按钮，T3 争议站彻底阻断外链。</p>
+              </div>
+              <div class="triage-subtabs" role="tablist" aria-label="短名单筛选">
+                <button type="button" class="triage-subtab active" data-shortlist-mode="top15">Top 15 综合短名单</button>
+                <button type="button" class="triage-subtab" data-shortlist-mode="kept">仅看已心动 (<span id="triageShortlistKeptCnt" class="tabular">0</span>)</button>
+              </div>
+            </div>
+            <div id="triageEyeTableWrap" class="triage-eye-table-wrap"></div>
+          </div>
+
+          <!-- 区块 B：AI 批量语义检索报告引擎 -->
+          <div class="triage-report-card">
+            <div class="triage-report-sec-head">
+              <div>
+                <h3 class="tw-top30-title">区块 B · AI 批量语义检索报告引擎</h3>
+                <p class="muted-small">支持 0 Token 本地即时决策报告，以及调用从简Clarvy 模型做深度语义避雷、人设洞察与定制破冰开场白（支持独立 HTML 导出与 Markdown 复制）。</p>
+              </div>
+              <div class="triage-report-scope-wrap">
+                <label class="triage-scope-lbl" for="triageReportScopeSelect">分析范围</label>
+                <select id="triageReportScopeSelect" class="triage-scope-select" aria-label="报告分析范围">
+                  <option value="shortlist25">精英短名单（已心动 + Top 25，推荐最省积分）</option>
+                  <option value="wide60">扩大海选（前 60 人精简文本深度筛）</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="triage-report-actions-bar">
+              <button type="button" id="triageGenLocalReportBtn" class="btn btn-outline btn-sm">
+                生成本地决策报告（免费秒出）
+              </button>
+              <div class="triage-ai-tier-group">
+                <div class="triage-tier-switch" id="triageReportTierToggle" role="group" aria-label="选择报告模型槽位档位">
+                  <button type="button" class="triage-tier-btn" data-report-tier="fast" title="使用轻量槽（fastModel）省钱速览生成">省钱速览 (fast)</button>
+                  <button type="button" class="triage-tier-btn active" data-report-tier="deep" title="使用深度槽（deepModel）旗舰精析生成">旗舰精析 (deep)</button>
+                </div>
+                <button type="button" id="triageGenAiReportBtn" class="btn btn-primary btn-sm">
+                  调用从简Clarvy 生成深度语义报告
+                </button>
+                <span id="triageAiCostHint" class="ai-inline-cost-hint tabular"></span>
+              </div>
+              <button type="button" id="triageToggleCopilotBtn" class="btn btn-ghost btn-sm">
+                本平台对话协同 / 粘贴 JSON
+              </button>
+              <div class="triage-export-group">
+                <button type="button" id="triageExportHtmlBtn" class="btn btn-outline btn-sm">导出 HTML 报告</button>
+                <button type="button" id="triageCopyMdBtn" class="btn btn-ghost btn-sm">复制 Markdown 报告</button>
+                <button type="button" id="triageGoCustomReportBtn" class="btn btn-outline btn-sm cr-shortcut-btn" data-open-report-tab="shortlist_deep">定制完整相亲报告 →</button>
+              </div>
+            </div>
+
+            <!-- 内联从简Clarvy 对话协同区（未配Key/静态降级时自动展开，也可手动展开粘贴 JSON） -->
+            <div id="triageAiCopilotBox" class="triage-copilot-box hidden">
+              <div class="triage-copilot-head">
+                <div>
+                  <strong>本平台对话一键协同区（从简Clarvy / claudeai.chat）</strong>
+                  <p id="triageCopilotReason" class="muted-small">已为您打包脱敏精简摘要 Prompt，复制到从简Clarvy 对话页发送后，将模型返回的 JSON 粘贴到下方即可秒出分层可视化报告。</p>
+                </div>
+                <div class="btn-row">
+                  <button type="button" id="triageQuickSsoBtn" class="btn btn-primary btn-xs">一键授权从简 AI 直调</button>
+                  <button type="button" id="triageCopyPromptBtn" class="btn btn-outline btn-xs">复制 Prompt</button>
+                  <a href="https://claudeai.chat" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-xs">打开从简Clarvy ↗</a>
+                  <button type="button" id="triageCloseCopilotBtn" class="btn btn-ghost btn-xs">收起</button>
+                </div>
+              </div>
+              <div class="triage-copilot-grid">
+                <label>自动打包的脱敏批量检索 Prompt <span id="triageCopilotMeta" class="muted-small tabular"></span>
+                  <textarea id="triageCopilotPromptOut" rows="5" readonly></textarea>
+                </label>
+                <label>粘贴从简Clarvy 返回的 JSON 代码块（含 <code>shortlist_report</code>）
+                  <textarea id="triageCopilotJsonIn" rows="5" placeholder='粘贴包含 ```json { "action": "shortlist_report", ... } ``` 的模型回复内容…'></textarea>
+                </label>
+              </div>
+              <div class="form-footer-row" style="margin-top:8px;">
+                <span class="muted-small">严格过滤 T3 商业争议站外链并自动脱敏联系方式，支持直接渲染并导出 HTML / Markdown。</span>
+                <button type="button" id="triageApplyCopilotJsonBtn" class="btn btn-primary btn-sm">解析 JSON 并渲染报告</button>
+              </div>
+            </div>
+
+            <!-- 报告可视化渲染区 -->
+            <div id="triageReportOutput" class="triage-report-output"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 底部浮动多人对比托盘 (最多 5 人) ==================== -->
+  <div id="compareTrayBar" class="compare-tray-bar hidden" role="region" aria-label="多人横向对比托盘">
+    <div class="compare-tray-inner">
+      <div class="compare-tray-left">
+        <span class="compare-tray-label">
+          <span>对比栏</span>
+        </span>
+        <div id="compareTrayChips" class="compare-tray-chips"></div>
+      </div>
+      <div class="compare-tray-actions">
+        <button type="button" id="compareTrayClearBtn" class="btn btn-ghost btn-xs">清空</button>
+        <button type="button" id="openCompareModalBtn" class="btn btn-primary btn-xs compare-tray-go-btn" disabled>
+          横向对比 &amp; AI 决策 (<span id="compareTrayCount" class="tabular">0</span>/5)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== V5.6 多人横向对比 & AI PK 决策弹窗 ==================== -->
+  <div id="compareModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">
+    <div class="modal-panel compare-modal-panel">
+      <div class="modal-header">
+        <div>
+          <div class="ai-modal-eyebrow">0 Token 结构化横向矩阵 × 深度槽 AI PK 决策顾问</div>
+          <h2 id="compareModalTitle" class="modal-title">多人横向对比 &amp; AI 决策台</h2>
+          <p id="compareModalSub" class="modal-sub">并排对比 2–5 位心仪嘉宾的硬条件、双向匹配分与风险核验，一键生成客观取舍与建联优先级策略。</p>
+        </div>
+        <button type="button" id="closeCompareModalBtn" class="icon-btn" aria-label="关闭多人对比决策台">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
+      </div>
+      <div id="compareModalBody" class="modal-body compare-modal-body"></div>
+      <div class="compare-modal-footer">
+        <span class="muted-small">可将当前对比嘉宾一键带入「定制报告工坊」，整合市场分位、渠道避坑与 30 天行动路线。</span>
+        <button type="button" id="compareGoCustomReportBtn" class="btn btn-outline btn-sm cr-shortcut-btn" data-open-report-tab="shortlist_deep" data-report-source="compare_tray">定制完整相亲报告 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== V5.8 外部简介粘贴入口 & 我的外部候选弹窗 ==================== -->
+  <div id="externalImportModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="externalImportModalTitle">
+    <div class="modal-panel ext-modal-panel">
+      <div class="modal-header">
+        <div>
+          <div class="ai-modal-eyebrow">0 Token 实时结构化解析 × 本机私密存储 · 原生接入 AI 背调与横向 PK</div>
+          <h2 id="externalImportModalTitle" class="modal-title">外部简介粘贴入口</h2>
+          <p class="modal-sub">将二狗、青藤之恋、过早客、小红书或亲友微信发来的文字简介贴入此处，立即生成标准档案。</p>
+        </div>
+        <button type="button" id="closeExternalImportModalBtn" class="icon-btn" aria-label="关闭外部简介粘贴弹窗">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
+      </div>
+
+      <div class="modal-body ext-modal-body">
+        <!-- 隐私边界明示条 -->
+        <div class="ext-privacy-banner" role="note">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <span><strong>隐私保护：</strong>仅存你本机浏览器（<code>localStorage: mr_external_candidates_v1</code>），<strong>不上传公共数据库、不抓存任何照片</strong>，手机/微信号自动脱敏。</span>
+        </div>
+
+        <!-- 双视图切换：粘贴建档 / 我的外部候选 (N) -->
+        <div class="ext-seg-tabs" role="tablist" aria-label="外部候选功能切换">
+          <button type="button" class="ext-seg-btn active" data-ext-tab="compose" role="tab" aria-selected="true">
+            粘贴建档（0 Token）
+          </button>
+          <button type="button" class="ext-seg-btn" data-ext-tab="list" role="tab" aria-selected="false">
+            📌 我的外部候选 (<span id="extTabListCount" class="tabular">0</span>)
+          </button>
+        </div>
+
+        <!-- 视图 1：粘贴解析与可编辑结构化表单 -->
+        <section id="extPaneCompose" class="ext-pane active" data-ext-pane="compose">
+          <input type="hidden" id="extEditingFp" value="" />
+
+          <div class="ext-source-row">
+            <span class="ext-field-mini-lbl">来源平台</span>
+            <div class="ext-platform-pills" id="extPlatformPills" role="group" aria-label="来源平台快选">
+              <button type="button" class="ext-plat-chip active" data-ext-platform="二狗">二狗</button>
+              <button type="button" class="ext-plat-chip" data-ext-platform="青藤之恋">青藤之恋</button>
+              <button type="button" class="ext-plat-chip" data-ext-platform="过早客">过早客</button>
+              <button type="button" class="ext-plat-chip" data-ext-platform="小红书">小红书</button>
+              <button type="button" class="ext-plat-chip" data-ext-platform="工会·校友会">工会·校友会</button>
+              <button type="button" class="ext-plat-chip" data-ext-platform="亲友介绍">亲友介绍</button>
+            </div>
+          </div>
+
+          <div class="ext-top-inputs">
+            <label class="ext-inline-field">
+              <span>所在城市</span>
+              <input type="text" id="extCityInput" placeholder="如：武汉 / 杭州" autocomplete="off" />
+            </label>
+            <label class="ext-inline-field">
+              <span>所在区域（选填）</span>
+              <input type="text" id="extDistrictInput" placeholder="如：光谷 / 洪山 / 武昌" autocomplete="off" />
+            </label>
+            <div class="ext-demo-btn-wrap">
+              <button type="button" id="extFillWuhanDemoBtn" class="btn btn-outline btn-xs" title="一键填入武汉真实风格示例，立即体验 0 Token 结构化解析（含斤转 kg）">
+                填入武汉示例
+              </button>
+            </div>
+          </div>
+
+          <label class="ext-raw-label">
+            <div class="ext-raw-label-head">
+              <span>粘贴文字简介（微信转发 / App 资料卡 / 社区帖子原文）</span>
+              <span id="extParseStatusPill" class="ext-parse-status">粘贴后自动 0 Token 实时解析</span>
+            </div>
+            <textarea id="extRawTextarea" rows="4" placeholder="例如：95年女生，165cm，98斤，华科硕士，在武汉光谷互联网公司做产品，年薪30万，已购房有车，未婚……&#10;择偶要求：希望对方89-96年、174以上、本科及以上……"></textarea>
+          </label>
+
+          <div class="ext-parse-toolbar">
+            <div class="ext-parse-toolbar-left">
+              <button type="button" id="extRunLocalParseBtn" class="btn btn-outline btn-xs">0 Token 立即解析</button>
+              <button type="button" id="extAiEnrichBtn" class="btn btn-ghost btn-xs ext-ai-btn" title="已授权从简 AI 时可一键补齐隐含结构字段；未授权不影响本地解析">
+                ✨ AI 智能补全
+              </button>
+            </div>
+            <span id="extAiAssistHint" class="muted-small">未授权 AI 时本地规则 100% 闭环</span>
+          </div>
+
+          <form id="extStructuredForm" class="ext-structured-form" onsubmit="return false;">
+            <div class="ext-form-sec-title">结构化字段预览（可随时微调）</div>
+            <div class="ext-grid-4">
+              <label>称呼 / 代号
+                <input type="text" id="extFieldCodeName" placeholder="自动生成，可改" />
+              </label>
+              <label>性别
+                <select id="extFieldGender">
+                  <option value="F">女</option>
+                  <option value="M">男</option>
+                  <option value="U">未注明</option>
+                </select>
+              </label>
+              <label>出生年
+                <input type="number" id="extFieldBirthYear" min="1960" max="2008" placeholder="如 1995" />
+              </label>
+              <label>年龄
+                <input type="number" id="extFieldAge" min="18" max="68" placeholder="如 31" />
+              </label>
+            </div>
+            <div class="ext-grid-4">
+              <label>身高 (cm)
+                <input type="number" id="extFieldHeight" min="140" max="215" placeholder="如 165" />
+              </label>
+              <label>体重 (kg · 斤自动÷2)
+                <input type="number" id="extFieldWeight" min="35" max="150" placeholder="如 49" />
+              </label>
+              <label>最高学历
+                <select id="extFieldEducation">
+                  <option value="未注明">未注明</option>
+                  <option value="博士">博士</option>
+                  <option value="硕士">硕士</option>
+                  <option value="本科">本科</option>
+                  <option value="大专">大专</option>
+                  <option value="高中及以下">高中及以下</option>
+                </select>
+              </label>
+              <label>婚姻状况
+                <select id="extFieldMarital">
+                  <option value="未婚">未婚</option>
+                  <option value="离异未育">离异未育</option>
+                  <option value="离异带娃">离异带娃</option>
+                  <option value="离异">离异</option>
+                  <option value="丧偶">丧偶</option>
+                </select>
+              </label>
+            </div>
+            <div class="ext-grid-4">
+              <label>职业 / 行业
+                <input type="text" id="extFieldOccupation" placeholder="如 互联网产品经理" />
+              </label>
+              <label>年薪 / 收入
+                <input type="text" id="extFieldIncome" placeholder="如 30万/年" />
+              </label>
+              <label>房车情况
+                <input type="text" id="extFieldHousingCar" placeholder="如 已购房 · 有车" />
+              </label>
+              <label>籍贯家乡
+                <input type="text" id="extFieldHometown" placeholder="如 湖北宜昌" />
+              </label>
+            </div>
+            <div class="ext-grid-2">
+              <label>个人简介（已自动脱敏）
+                <textarea id="extFieldSelfIntro" rows="2" placeholder="自动提取的个人介绍…"></textarea>
+              </label>
+              <label>择偶要求
+                <textarea id="extFieldReqRaw" rows="2" placeholder="自动提取的择偶期待…"></textarea>
+              </label>
+            </div>
+
+            <div class="ext-form-footer">
+              <button type="button" id="extResetFormBtn" class="btn btn-ghost btn-sm">清空重填</button>
+              <div class="btn-row">
+                <button type="button" id="extSaveCandidateBtn" class="btn btn-outline btn-sm">保存到我的外部候选</button>
+                <button type="button" id="extSaveAndInspectBtn" class="btn btn-primary btn-sm">保存并打开背调详情</button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- 视图 2：📌 我的外部候选管理列表 -->
+        <section id="extPaneList" class="ext-pane hidden" data-ext-pane="list">
+          <div class="ext-list-head">
+            <p class="muted-small" style="margin:0;">以下档案均仅存本机浏览器，支持一键点开完整详情抽屉（AI 背调 / 破冰话术），或加入底部对比栏与公开池/小城池嘉宾同表 PK。</p>
+            <button type="button" id="extNewFromListBtn" class="btn btn-primary btn-xs">+ 粘贴新简介</button>
+          </div>
+          <div id="extSavedListContainer" class="ext-saved-list"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== V5.9.0 公开脱敏只读分享报告阅读器弹窗 ==================== -->
+  <div id="sharedReportModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sharedReportModalTitle">
+    <div class="modal-panel cr-shared-modal-panel">
+      <div class="modal-header cr-shared-modal-head">
+        <div>
+          <div class="ai-modal-eyebrow">MatchRadar 脱敏只读分享 · 已自动隐藏联系方式与涉诉外链</div>
+          <h2 id="sharedReportModalTitle" class="modal-title">定制相亲策略报告（只读分享）</h2>
+          <p id="sharedReportModalSub" class="modal-sub tabular">正在加载脱敏分享报告…</p>
+        </div>
+        <div class="cr-shared-head-actions">
+          <button type="button" id="sharedReportExportHtmlBtn" class="btn btn-outline btn-xs hidden">导出 HTML</button>
+          <button type="button" id="sharedReportPrintPdfBtn" class="btn btn-outline btn-xs hidden">打印 / PDF</button>
+          <button type="button" id="closeSharedReportModalBtn" class="icon-btn" aria-label="关闭分享报告阅读器">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+          </button>
+        </div>
+      </div>
+      <div id="sharedReportModalBody" class="modal-body cr-shared-modal-body"></div>
+      <div class="cr-shared-modal-footer">
+        <span class="muted-small">由寻缘雷达 MatchRadar 脱敏生成 · 严防杀猪盘转账与高价婚介诱导</span>
+        <button type="button" id="sharedReportTryOwnBtn" class="btn btn-primary btn-sm">我也来寻缘雷达定制专属报告</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全局悬浮 Toast & 图表 Tooltip -->
+  <div id="globalToast" class="toast hidden" role="status" aria-live="polite"></div>
+  <div id="chartTooltip" class="chart-tooltip hidden" role="tooltip"></div>
+
+  <script type="module" src="./app.js?v=5.20.2"></script>
 </body>
 </html>

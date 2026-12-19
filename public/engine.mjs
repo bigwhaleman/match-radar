@@ -2,7 +2,197 @@
 // 同时驱动 GitHub Pages 纯静态站点与本地容器预览，零后端依赖即可完成全部匹配、再检索、脱敏解析与统计
 
 export const CURRENT_YEAR = 2026;
+export const FRESHNESS_REF_DATE = "2026-12-01";
 export const EDU_LABELS = { 0: "不限", 1: "高中及以下", 2: "大专", 3: "本科", 4: "硕士", 5: "博士" };
+export const BLOCKED_COMMERCIAL_DOMAINS = ["zhenai.com", "jiayuan.com", "baihe.com"];
+export const BLOCKED_COMMERCIAL_NAMES = ["珍爱网", "世纪佳缘", "百合网"];
+
+export const SOURCE_TIER_META = {
+  tier_1: { code: "T1", label: "T1 本土社区原生", short: "T1 原生" },
+  tier_2: { code: "T2", label: "T2 公开专栏整理", short: "T2 专栏" },
+  tier_3: { code: "T3", label: "T3 商业争议源", short: "T3 商业争议" },
+};
+
+export const RISK_LEVEL_META = {
+  low: { level: "low", label: "低风险", short: "低风险" },
+  medium: { level: "medium", label: "需核实", short: "需核实" },
+  high: { level: "high", label: "高风险预警", short: "高风险" },
+};
+
+export function isBlockedCommercialUrl(url, platform = "") {
+  const u = String(url || "").toLowerCase();
+  const p = String(platform || "");
+  if (BLOCKED_COMMERCIAL_DOMAINS.some((d) => u.includes(d))) return true;
+  if (BLOCKED_COMMERCIAL_NAMES.some((n) => p.includes(n))) return true;
+  return false;
+}
+
+function formatFreshness(publishedAt) {
+  if (!publishedAt) {
+    return { label: "日期未标", hint: "未标注发帖日期", ageMonths: null };
+  }
+  const s = String(publishedAt).trim();
+  const m = s.match(/^(\d{4})[-/](\d{1,2})(?:[-/](\d{1,2}))?/);
+  if (!m) {
+    return { label: s.slice(0, 7) || "日期未标", hint: "参考日期", ageMonths: null };
+  }
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const ym = `${y}-${String(mo).padStart(2, "0")}`;
+  const refParts = FRESHNESS_REF_DATE.split("-").map(Number);
+  const ageMonths = Math.max(0, (refParts[0] - y) * 12 + (refParts[1] - mo));
+  let hint = "近1年内";
+  if (ageMonths > 24) hint = "2–3年";
+  else if (ageMonths > 12) hint = "1–2年";
+  return { label: ym, hint, ageMonths };
+}
+
+/* ==================== 1.5 人物级网络风险检出与防引流评估 ==================== */
+export function assessCandidateRisk(cand) {
+  const c = cand || {};
+  const srcUrl = String(c.source_url || "");
+  const srcPlat = String(c.source_platform || "");
+  const srcTitle = String(c.source_title || "");
+  const commercialBlocked = isBlockedCommercialUrl(srcUrl, srcPlat) || c.link_blocked === true;
+
+  let sourceTier = c.source_tier;
+  if (!["tier_1", "tier_2", "tier_3"].includes(sourceTier)) {
+    if (commercialBlocked) {
+      sourceTier = "tier_3";
+    } else if (/19楼|水木|高校|硕士博士俱乐部|本地|社区|论坛|贴吧|浙大|校友/.test(`${srcPlat} ${srcTitle}`)) {
+      sourceTier = "tier_1";
+    } else {
+      sourceTier = "tier_2";
+    }
+  }
+
+  const linkBlocked = Boolean(c.link_blocked === true || sourceTier === "tier_3" || commercialBlocked);
+  const linkBlockedReason =
+    c.link_blocked_reason ||
+    (linkBlocked ? "3·15 涉诉争议商业婚恋平台，已默认隔离并彻底阻断外链防引流" : "");
+
+  const realVerified = Number(c.real_verified || 0) === 1 ? 1 : 0;
+  const publishedAt = c.published_at || null;
+  const fresh = formatFreshness(publishedAt);
+
+  const hasPrecomputed =
+    ["low", "medium", "high"].includes(c.risk_level) &&
+    typeof c.risk_score === "number" &&
+    Number.isFinite(c.risk_score) &&
+    Array.isArray(c.risk_flags);
+
+  let level;
+  let score;
+  let flags;
+
+  if (hasPrecomputed) {
+    level = c.risk_level;
+    score = Math.max(0, Math.min(100, Math.round(c.risk_score)));
+    flags = c.risk_flags.filter(Boolean).map(String);
+    if (sourceTier === "tier_3" || linkBlocked) {
+      level = "high";
+      score = Math.max(70, score);
+      if (!flags.some((f) => /3·15|商业|争议|断链|阻断/.test(f))) {
+        flags.unshift("来源为涉诉争议商业婚恋平台（T3），已默认隔离并阻断外链防引流");
+      }
+    }
+  } else {
+    score = 16;
+    flags = [];
+
+    if (sourceTier === "tier_3") {
+      score += 64;
+      flags.push("商业争议婚恋站（曾涉 3·15 消费纠纷），存在红娘高额推销或虚拟诱饵风险，已阻断外链");
+    } else if (sourceTier === "tier_2") {
+      score += 18;
+      flags.push("来源为公开专栏或第三方整理（T2），建议核实发帖人真实性及是否含红娘收费引流");
+    } else {
+      score -= 4;
+      flags.push("本土社区/实名联谊原生源（T1），信息透明度相对较高");
+    }
+
+    if (realVerified === 1) {
+      score -= 8;
+      flags.push("原平台标注已实名/身份核验标记");
+    } else {
+      score += 6;
+      flags.push("未见原平台公开实名核验标记，线下见面前请交叉核验身份与工作");
+    }
+
+    if (fresh.ageMonths == null) {
+      score += 10;
+      flags.push("原帖未标注明确发帖日期，联系前请确认当前单身状态");
+    } else if (fresh.ageMonths <= 12) {
+      score -= 4;
+      flags.push(`发帖时间较新（${fresh.label}，近1年内）`);
+    } else if (fresh.ageMonths <= 24) {
+      score += 6;
+      flags.push(`发帖时间已逾 1 年（${fresh.label}），建议确认近期择偶意愿`);
+    } else {
+      score += 14;
+      flags.push(`发帖时间已逾 2 年（${fresh.label}），时效偏旧，请先核实当前状态`);
+    }
+
+    const textBlob = `${c.self_intro || ""} ${c.req_raw || ""} ${c.occupation || ""} ${c.income_text || ""} ${c.raw_masked || ""}`;
+    if (/杀猪盘|虚拟币|加密币|币圈|USDT|带单|内幕消息|理财App|稳赚不赔|博彩|借钱|转账|投资副业/i.test(textBlob)) {
+      score += 55;
+      flags.push("文本检出投资理财/虚拟币/转账等高危反诈关键词，请极度警惕");
+    }
+    if (/红娘牵线|门店核验|会员费|脱单套餐|加红娘|专业老师一对一|收费牵线/i.test(textBlob)) {
+      score += 18;
+      flags.push("文本含红娘中介/门店牵线话术，留意高额会员套餐推销");
+    }
+    if (!c.birth_year && !c.height_cm) {
+      score += 10;
+      flags.push("年龄与身高核心字段缺省，基础信息完整度偏低");
+    }
+
+    score = Math.max(0, Math.min(100, Math.round(score)));
+    level = score >= 60 ? "high" : score >= 30 ? "medium" : "low";
+    if (sourceTier === "tier_3" || linkBlocked) {
+      level = "high";
+      score = Math.max(70, score);
+    }
+  }
+
+  const advice = [];
+  if (sourceTier === "tier_3" || linkBlocked) {
+    advice.push("曾涉 3·15 商业婚恋消费争议，本站已默认隔离并彻底阻断跳转外链；切勿轻信电话邀约门店、虚构高端对象诱饵或高额红娘会员推销。");
+  } else if (sourceTier === "tier_2") {
+    advice.push("公开专栏整理信息可能混杂机构引流或二次搬运，接触时请优先核实对方是否为本人发帖、是否存在红娘收费门槛。");
+  } else {
+    advice.push("本土社区原生发帖相对可信，仍建议通过工作单位/工牌、学信网或公共社交线索交叉核验真实身份与单身状态。");
+  }
+  if (realVerified !== 1) {
+    advice.push("未检测到平台实名核验标，建立充分信任前勿透露家庭住址、身份证号或个人资产细节。");
+  }
+  if (!publishedAt) {
+    advice.push("原帖未标明发布日期，沟通第一步可礼貌确认对方当前是否仍在择偶。");
+  }
+  advice.push("反诈底线：凡引导下载小众投资/理财/博彩/加密币 App 或提出借款转账，100% 为诈骗；首次线下见面请务必选择人多的公共场所。");
+
+  const tierMeta = SOURCE_TIER_META[sourceTier] || SOURCE_TIER_META.tier_2;
+  const levelMeta = RISK_LEVEL_META[level] || RISK_LEVEL_META.medium;
+
+  return {
+    level,
+    score,
+    label: levelMeta.label,
+    short_label: levelMeta.short,
+    flags,
+    source_tier: sourceTier,
+    source_tier_code: tierMeta.code,
+    source_tier_label: tierMeta.label,
+    source_tier_short: tierMeta.short,
+    real_verified: realVerified,
+    published_at: publishedAt,
+    freshness_label: fresh.label,
+    freshness_hint: fresh.hint,
+    link_blocked: linkBlocked,
+    link_blocked_reason: linkBlockedReason,
+    advice,
+  };
+}
 
 export const DEFAULT_PROFILE = {
   my_gender: "M",
@@ -27,7 +217,7 @@ export const DEFAULT_PROFILE = {
   pref_keywords: "温柔,运动,旅游,教师,稳定",
 };
 
-const COMMON_CITIES = [
+export const COMMON_CITIES_EXPORT = [
   "北京", "上海", "广州", "深圳", "杭州", "南京", "苏州", "无锡", "常州", "南通", "盐城", "泰州", "徐州", "扬州",
   "成都", "重庆", "武汉", "西安", "长沙", "郑州", "青岛", "济南", "宁波", "温州", "嘉兴", "湖州", "绍兴", "金华", "衢州",
   "合肥", "福州", "厦门", "泉州", "南昌", "新余", "赣州", "九江", "沈阳", "大连", "哈尔滨", "长春", "石家庄", "太原",
@@ -35,6 +225,7 @@ const COMMON_CITIES = [
   "惠州", "濮阳", "洛阳", "新乡", "南阳", "烟台", "潍坊", "临沂", "淄博", "威海", "保定", "唐山", "芜湖", "绵阳", "宜昌",
   "平湖", "宜春", "樟树", "内江", "连云港", "安阳", "信阳",
 ];
+const COMMON_CITIES = COMMON_CITIES_EXPORT;
 
 /* ==================== 1. 隐私联系方式自动脱敏 ==================== */
 export function maskSensitiveText(text) {
@@ -54,14 +245,15 @@ export function evaluateCandidate(candidate, profileInput) {
   const targetG = String(p.target_gender || "").toUpperCase();
   const candG = String(candidate.gender || "U").toUpperCase();
 
-  if ((targetG === "M" || targetG === "F") && (candG === "M" || candG === "F") && candG !== targetG) {
+  if ((targetG === "M" || targetG === "F") && candG !== targetG) {
+    const isUnknown = candG !== "M" && candG !== "F";
     return {
       gender_compatible: false,
       forward_score: 0,
       reverse_score: 0,
       mutual_score: 0,
-      match_tier: "性别不匹配",
-      forward_notes: ["性别与筛选方向不一致"],
+      match_tier: isUnknown ? "性别未注" : "性别不匹配",
+      forward_notes: [isUnknown ? "原帖未明确标注性别，仅在「全库浏览」可见" : "性别与筛选方向不一致"],
       reverse_warnings: [],
       hard_pass: false,
     };
@@ -236,6 +428,285 @@ export function evaluateCandidate(candidate, profileInput) {
   };
 }
 
+/* ==================== 2.5 高质候选排序微调与「我的市场定位 & What-If 模拟」 ==================== */
+export function computeCandidateQualityBonus(cand) {
+  const c = cand || {};
+  const r = c.risk || assessCandidateRisk(c);
+  let bonus = 0;
+
+  if (Number(r.real_verified ?? c.real_verified ?? 0) === 1) bonus += 0.9;
+  if (r.source_tier === "tier_1") bonus += 0.85;
+  else if (r.source_tier === "tier_3") bonus -= 1.4;
+
+  if (r.level === "low") bonus += 0.85;
+  else if (r.level === "high") bonus -= 1.0;
+
+  if (String(c.req_raw || "").trim().length >= 4) bonus += 0.2;
+
+  const fresh = formatFreshness(r.published_at || c.published_at);
+  if (fresh.ageMonths != null) {
+    if (fresh.ageMonths <= 6) bonus += 0.25;
+    else if (fresh.ageMonths <= 12) bonus += 0.15;
+    else if (fresh.ageMonths <= 24) bonus += 0.05;
+  }
+
+  return Math.round(bonus * 100) / 100;
+}
+
+export function compareCandidatesBySort(a, b, sortKey = "mutual_desc") {
+  const pubVal = (c) => String(c.published_at || c.risk?.published_at || "");
+  if (sortKey === "mutual_desc") {
+    const gc = (b.match?.gender_compatible ? 1 : 0) - (a.match?.gender_compatible ? 1 : 0);
+    if (gc !== 0) return gc;
+    // 在 mutual_score 相近（≤2分）或同分时，综合实名、T1原生、低风险、有择偶门槛与时效优先排序（严格传递）
+    const rankA = Number(a.match?.mutual_score || 0) + computeCandidateQualityBonus(a);
+    const rankB = Number(b.match?.mutual_score || 0) + computeCandidateQualityBonus(b);
+    if (Math.abs(rankB - rankA) > 1e-6) return rankB - rankA;
+    const ms = Number(b.match?.mutual_score || 0) - Number(a.match?.mutual_score || 0);
+    if (Math.abs(ms) > 1e-6) return ms;
+    const pv = pubVal(b).localeCompare(pubVal(a));
+    if (pv !== 0) return pv;
+    return Number(b.match?.forward_score || 0) - Number(a.match?.forward_score || 0) || (b._seq || 0) - (a._seq || 0);
+  }
+  if (sortKey === "forward_desc") {
+    return (
+      Number(b.match?.forward_score || 0) - Number(a.match?.forward_score || 0) ||
+      computeCandidateQualityBonus(b) - computeCandidateQualityBonus(a) ||
+      (b._seq || 0) - (a._seq || 0)
+    );
+  }
+  if (sortKey === "reverse_desc") {
+    return (
+      Number(b.match?.reverse_score || 0) - Number(a.match?.reverse_score || 0) ||
+      Number(b.match?.forward_score || 0) - Number(a.match?.forward_score || 0) ||
+      computeCandidateQualityBonus(b) - computeCandidateQualityBonus(a)
+    );
+  }
+  if (sortKey === "age_asc") {
+    return (a.age ?? 99) - (b.age ?? 99) || Number(b.match?.mutual_score || 0) - Number(a.match?.mutual_score || 0);
+  }
+  if (sortKey === "newest") {
+    return (
+      (b.is_user_supplement ? 1 : 0) - (a.is_user_supplement ? 1 : 0) ||
+      pubVal(b).localeCompare(pubVal(a)) ||
+      computeCandidateQualityBonus(b) - computeCandidateQualityBonus(a) ||
+      (b._seq || 0) - (a._seq || 0)
+    );
+  }
+  return 0;
+}
+
+function calcPercentile(values, targetVal) {
+  if (!Array.isArray(values) || values.length === 0 || !Number.isFinite(targetVal)) {
+    return { percentile: 0, strictBelowPct: 0, topPct: 100, sample: 0, median: null };
+  }
+  const sorted = [...values].sort((x, y) => x - y);
+  let below = 0;
+  let equal = 0;
+  for (const v of sorted) {
+    if (v < targetVal) below++;
+    else if (v === targetVal) equal++;
+  }
+  const n = sorted.length;
+  const rawMid = ((below + 0.5 * equal) / n) * 100;
+  const percentile = Math.max(1, Math.min(99, Math.round(rawMid)));
+  const strictBelowPct = Math.max(0, Math.min(99, Math.round((below / n) * 100)));
+  const topPct = Math.max(1, Math.min(99, 100 - percentile));
+  const midIdx = Math.floor(n / 2);
+  const median = n % 2 === 1 ? sorted[midIdx] : Math.round(((sorted[midIdx - 1] + sorted[midIdx]) / 2) * 10) / 10;
+  return { percentile, strictBelowPct, topPct, sample: n, median };
+}
+
+export function computeMarketPosition(candidates, userProfile) {
+  const p = { ...DEFAULT_PROFILE, ...(userProfile || {}) };
+  const list = Array.isArray(candidates) ? candidates : [];
+  const clean = list.filter((c) => {
+    if (!c) return false;
+    const tier = c.risk?.source_tier || c.source_tier;
+    if (tier === "tier_3" || c.link_blocked === true) return false;
+    return !isBlockedCommercialUrl(c.source_url, c.source_platform);
+  });
+
+  const myGender = String(p.my_gender || "M").toUpperCase() === "F" ? "F" : "M";
+  const peerGenderLabel = myGender === "F" ? "女嘉宾" : "男嘉宾";
+  const myCity = String(p.my_city || "").trim();
+
+  const allSameGender = clean.filter((c) => String(c.gender || "").toUpperCase() === myGender);
+  const citySameGender = myCity
+    ? allSameGender.filter((c) => String(c.city || "").includes(myCity) || myCity.includes(String(c.city || "")))
+    : [];
+
+  const useCityScope = Boolean(myCity) && citySameGender.length >= 30;
+  const peers = useCityScope ? citySameGender : allSameGender;
+  const scope = useCityScope ? "city" : "national";
+  const scopeLabel = useCityScope ? myCity : "全国";
+
+  const heightVals = peers.map((c) => Number(c.height_cm)).filter((v) => Number.isFinite(v) && v >= 130 && v <= 230);
+  const eduVals = peers.map((c) => Number(c.edu_level)).filter((v) => Number.isFinite(v) && v >= 1 && v <= 5);
+  const incomeVals = peers.map((c) => Number(c.income_annual_wan)).filter((v) => Number.isFinite(v) && v > 0 && v < 5000);
+
+  const myH = Number(p.my_height_cm || 0);
+  const myEdu = Number(p.my_edu_level || 3);
+  const myInc = Number(p.my_income_wan || 0);
+
+  const heightStat = myH >= 130 ? calcPercentile(heightVals, myH) : { percentile: 0, strictBelowPct: 0, topPct: 100, sample: heightVals.length, median: null };
+  const eduStat = myEdu >= 1 ? calcPercentile(eduVals, myEdu) : { percentile: 0, strictBelowPct: 0, topPct: 100, sample: eduVals.length, median: null };
+  const incomeStat = myInc > 0 ? calcPercentile(incomeVals, myInc) : { percentile: 0, strictBelowPct: 0, topPct: 100, sample: incomeVals.length, median: null };
+
+  const weightedParts = [];
+  if (heightStat.sample > 0 && myH >= 130) weightedParts.push([heightStat.percentile, 0.3]);
+  if (eduStat.sample > 0 && myEdu >= 1) weightedParts.push([eduStat.percentile, 0.35]);
+  if (incomeStat.sample > 0 && myInc > 0) weightedParts.push([incomeStat.percentile, 0.35]);
+  const weightSum = weightedParts.reduce((s, x) => s + x[1], 0);
+  const overallPercentile = weightSum > 0
+    ? Math.max(1, Math.min(99, Math.round(weightedParts.reduce((s, x) => s + x[0] * x[1], 0) / weightSum)))
+    : 0;
+
+  const targetG = String(p.target_gender || (myGender === "M" ? "F" : "M")).toUpperCase();
+  const oppositeClean = (targetG === "M" || targetG === "F")
+    ? clean.filter((c) => String(c.gender || "").toUpperCase() === targetG)
+    : clean;
+  const oppositeCityCount = myCity
+    ? oppositeClean.filter((c) => String(c.city || "").includes(myCity)).length
+    : oppositeClean.length;
+
+  const countMutualHigh = (prof) => {
+    let cnt = 0;
+    for (const c of oppositeClean) {
+      const m = evaluateCandidate(c, prof);
+      if (m.gender_compatible && m.match_tier === "双向高匹配") cnt++;
+    }
+    return cnt;
+  };
+
+  const baselineMutualHigh = countMutualHigh(p);
+
+  const ageMax = Number(p.pref_age_max || 33);
+  const nextAgeMax = Math.min(60, ageMax + 2);
+  const ageNextHigh = countMutualHigh({ ...p, pref_age_max: nextAgeMax });
+
+  const prefEdu = Number(p.pref_edu_min || 0);
+  let scen2;
+  if (prefEdu >= 2) {
+    const nextEdu = prefEdu - 1;
+    const nextEduLabel = nextEdu <= 0 ? "学历不限" : `${EDU_LABELS[nextEdu] || "大专"}及以上`;
+    const eduNextHigh = countMutualHigh({ ...p, pref_edu_min: nextEdu });
+    scen2 = {
+      id: "relax_edu",
+      title: `学历门槛放宽至「${nextEduLabel}」`,
+      shortLabel: `学历放宽一档`,
+      delta: Math.max(0, eduNextHigh - baselineMutualHigh),
+      nextCount: eduNextHigh,
+      patch: { pref_edu_min: nextEdu },
+    };
+  } else {
+    const curHMin = Number(p.pref_height_min || 158);
+    const nextHMin = Math.max(145, curHMin - 3);
+    const hNextHigh = countMutualHigh({ ...p, pref_height_min: nextHMin });
+    scen2 = {
+      id: "relax_height",
+      title: `最低身高放宽 -3cm（至 ${nextHMin}cm）`,
+      shortLabel: `身高放宽 -3cm`,
+      delta: Math.max(0, hNextHigh - baselineMutualHigh),
+      nextCount: hNextHigh,
+      patch: { pref_height_min: nextHMin },
+    };
+  }
+
+  let scen3;
+  const prefCity = String(p.pref_city || "").trim();
+  if (prefCity) {
+    const cityNextHigh = countMutualHigh({ ...p, pref_city: "" });
+    scen3 = {
+      id: "relax_city",
+      title: `不限「${prefCity}」同城（放宽至全国）`,
+      shortLabel: `不限同城`,
+      delta: Math.max(0, cityNextHigh - baselineMutualHigh),
+      nextCount: cityNextHigh,
+      patch: { pref_city: "" },
+    };
+  } else {
+    const curHMin = Number(p.pref_height_min || 158);
+    const nextHMin = Math.max(145, curHMin - 3);
+    const hNextHigh = countMutualHigh({ ...p, pref_height_min: nextHMin });
+    const hDelta = Math.max(0, hNextHigh - baselineMutualHigh);
+    if (Number(p.pref_only_unmarried || 0) === 1) {
+      const mNextHigh = countMutualHigh({ ...p, pref_only_unmarried: 0 });
+      const mDelta = Math.max(0, mNextHigh - baselineMutualHigh);
+      if (mDelta > hDelta) {
+        scen3 = {
+          id: "relax_marital",
+          title: `放宽婚况限制（不限未婚/离异）`,
+          shortLabel: `婚况不限`,
+          delta: mDelta,
+          nextCount: mNextHigh,
+          patch: { pref_only_unmarried: 0 },
+        };
+      }
+    }
+    if (!scen3) {
+      scen3 = {
+        id: "relax_height",
+        title: `最低身高放宽 -3cm（至 ${nextHMin}cm）`,
+        shortLabel: `身高放宽 -3cm`,
+        delta: hDelta,
+        nextCount: hNextHigh,
+        patch: { pref_height_min: nextHMin },
+      };
+    }
+  }
+
+  const whatIfs = [
+    {
+      id: "relax_age",
+      title: `年龄上限放宽 +2 岁（至 ${nextAgeMax} 岁）`,
+      shortLabel: `年龄上限 +2岁`,
+      delta: Math.max(0, ageNextHigh - baselineMutualHigh),
+      nextCount: ageNextHigh,
+      patch: { pref_age_max: nextAgeMax },
+    },
+    scen2,
+    scen3,
+  ];
+
+  const eduLabel = EDU_LABELS[myEdu] || "本科";
+  const summaryParts = [];
+  if (heightStat.sample > 0 && myH >= 130) summaryParts.push(`身高 ${myH}cm 超过 ${heightStat.percentile}%`);
+  if (eduStat.sample > 0) summaryParts.push(`${eduLabel}学历超过 ${eduStat.percentile}%`);
+  if (incomeStat.sample > 0 && myInc > 0) summaryParts.push(`年薪 ${myInc}万 超过 ${incomeStat.percentile}%`);
+
+  return {
+    scope,
+    scopeLabel,
+    peerGender: myGender,
+    peerGenderLabel,
+    sampleSize: peers.length,
+    overallPercentile,
+    height: {
+      value: myH,
+      label: myH >= 130 ? `${myH}cm` : "未设",
+      ...heightStat,
+    },
+    education: {
+      value: myEdu,
+      label: eduLabel,
+      ...eduStat,
+    },
+    income: {
+      value: myInc,
+      label: myInc > 0 ? `${myInc}万/年` : "未设",
+      ...incomeStat,
+    },
+    oppositeTotalCount: oppositeClean.length,
+    oppositeCityCount,
+    baselineMutualHigh,
+    whatIfs,
+    summaryText: peers.length > 0
+      ? `在${scopeLabel} ${peers.length.toLocaleString("zh-CN")} 位纯净${peerGenderLabel}中，您的${summaryParts.join("，")}`
+      : "暂无足够同性别纯净样本用于计算分位",
+  };
+}
+
 /* ==================== 3. 统计看板聚合计算 ==================== */
 export function computeStatistics(scored, sources = []) {
   const fList = scored.filter((c) => c.gender === "F");
@@ -319,6 +790,14 @@ export function computeStatistics(scored, sources = []) {
   const blockedSrcs = sources.filter((s) => s.last_status === "blocked" || s.last_status === "stale");
   const latestSuccess = okSrcs.map((s) => s.last_success_at).filter(Boolean).sort().pop() || null;
 
+  const risk_low_count = scored.filter((c) => (c.risk?.level || c.risk_level) === "low").length;
+  const risk_medium_count = scored.filter((c) => (c.risk?.level || c.risk_level) === "medium").length;
+  const risk_high_count = scored.filter((c) => (c.risk?.level || c.risk_level) === "high").length;
+  const tier1_count = scored.filter((c) => (c.risk?.source_tier || c.source_tier) === "tier_1").length;
+  const tier2_count = scored.filter((c) => (c.risk?.source_tier || c.source_tier) === "tier_2").length;
+  const tier3_count = scored.filter((c) => (c.risk?.source_tier || c.source_tier) === "tier_3").length;
+  const verified_count = scored.filter((c) => Number(c.risk?.real_verified ?? c.real_verified ?? 0) === 1).length;
+
   return {
     total: scored.length,
     female_count: fList.length,
@@ -338,6 +817,13 @@ export function computeStatistics(scored, sources = []) {
     ok_source_count: okSrcs.length,
     blocked_source_count: blockedSrcs.length,
     latest_success_at: latestSuccess,
+    risk_low_count,
+    risk_medium_count,
+    risk_high_count,
+    tier1_count,
+    tier2_count,
+    tier3_count,
+    verified_count,
   };
 }
 

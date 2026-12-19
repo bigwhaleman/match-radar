@@ -1,25 +1,12 @@
-name: Refresh Snapshot & Deploy GitHub Pages
+name: Validate Snapshot & Deploy GitHub Pages
 
 on:
   push:
     branches: ["main"]
-  schedule:
-    - cron: "17 */12 * * *"
   workflow_dispatch:
-    inputs:
-      supplement_url:
-        description: "可选：附加补录的公开相亲网页 URL (http/https)"
-        required: false
-        default: ""
-        type: string
-      city_hint:
-        description: "可选：补录链接默认城市（如 北京 / 上海 / 深圳）"
-        required: false
-        default: ""
-        type: string
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -42,38 +29,23 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Refresh public snapshot on schedule or manual dispatch
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        env:
-          SUPPLEMENT_URL: ${{ inputs.supplement_url }}
-          CITY_HINT: ${{ inputs.city_hint }}
-        run: |
-          python3 scripts/update_public_snapshot.py \
-            --supplement-url "${SUPPLEMENT_URL}" \
-            --city-hint "${CITY_HINT}"
-
-      - name: Validate snapshot JSON integrity & PII masking
+      - name: Validate sharded snapshot JSON integrity & PII masking
         run: |
           python3 - <<'PY'
-          import json, re
+          import json, os, re, glob
           with open("public/data/snapshot.json", "r", encoding="utf-8") as f:
               data = json.load(f)
-          assert isinstance(data.get("candidates"), list) and len(data["candidates"]) > 0, "Empty candidates!"
-          raw = json.dumps(data, ensure_ascii=False, allow_nan=False)
-          assert len(re.findall(r"(?<!\d)1[3-9]\d{9}(?!\d)", raw)) == 0, "Unmasked phone number detected!"
-          print("Snapshot verified:", data.get("meta"))
+          total = int(data.get("total_candidates") or len(data.get("candidates") or []))
+          assert total > 0, "Empty candidates!"
+          shard_files = sorted(glob.glob("public/data/cities/*.json"))
+          assert len(shard_files) > 0, "No city shard files found!"
+          phone_re = re.compile(r"(?<!\d)1[3-9]\d{9}(?!\d)")
+          fp_re = re.compile(r'"fingerprint"\s*:\s*"[0-9a-f]{16,64}"')
+          for fp in ["public/data/snapshot.json"] + shard_files:
+              raw = fp_re.sub('"fingerprint":"<hash>"', open(fp, "r", encoding="utf-8").read())
+              assert len(phone_re.findall(raw)) == 0, f"Unmasked phone number detected in {fp}!"
+          print(f"Verified V5 sharded snapshot: total={total}, shards={len(shard_files)}")
           PY
-
-      - name: Commit updated snapshot back to main
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: |
-          if ! git diff --quiet public/data/snapshot.json; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add public/data/snapshot.json
-            git commit -m "chore(data): update public blind-date snapshot [skip ci]"
-            git push origin HEAD:main
-          fi
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
